@@ -1,7 +1,7 @@
 name: PostgreSQL migration and API tests
 on:
   push:
-    branches: [main]
+    branches: [main, nexus-ai-enterprise-foundation]
     paths:
       - "backend/**"
       - ".github/workflows/database-test.yml"
