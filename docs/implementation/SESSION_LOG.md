@@ -37,3 +37,16 @@ starts with identity, tenant context, RBAC, database/RLS, and acceptance tests.
 Formal Gate 1 remains open pending named Architecture/Security approval and
 source-artifact hashes; real credentials, production deployment and legal gates
 remain closed.
+
+## 2026-12-25 — Conditional M1 journey closeout
+
+The Command Center and approval prototypes now call the local authenticated API.
+The browser journey completed connect/discovery through investigation, separate
+approver decision, simulation execution, and independent verification. Tokens are
+masked and are not persisted in browser session storage. A PostgreSQL integration
+test verifies that a pending exact approval and workflow survive API restart.
+
+Evidence is captured in `docs/release/ACCEPTANCE_EVIDENCE.md` and two release
+screenshots. Formal Gate 1 remains open; source hashes, named architecture/security
+approval, full accessibility/state coverage, rollback rehearsal, and immutable
+release artifacts are still required.

@@ -1,6 +1,7 @@
 # M1 acceptance and release evidence index
 
-Status: Phase 0 evidence only; no M1 release candidate or production evidence exists.
+Status: Conditional M1 engineering evidence exists; no M1 release candidate or
+production evidence exists. Formal Gate 1 and release ownership remain open.
 
 ## Candidate identity
 
@@ -78,10 +79,16 @@ do not satisfy M1 or production acceptance criteria.
 | End-to-end database | Passed: 15 PostgreSQL integration tests |
 | Locked suite | Passed: 48 Python tests (15 DB tests skipped without opt-in), one frontend test, Ruff, mypy, schema/migration upgrade |
 
-**Remaining M1 blockers:** wire the existing Command Center/Approval prototypes to
-the implemented APIs, add browser E2E screenshots, perform recovery/restart rehearsal,
-and complete an independent security acceptance review. The backend result does not
-claim the M1 user journey or full M1 acceptance is complete.
+| UI journey | Passed manually: authenticated investigation, proposal, separate approver, exact binding, simulation execution and verified result; [investigation screenshot](screenshots/m1-investigation.png), [verified approval screenshot](screenshots/m1-approval-verified.png) |
+| UI contract | Passed: two Node tests verify simulation labels, masked development tokens, exact approval binding and simulation-only result |
+| Recovery | Passed: PostgreSQL test restarts the API while approval is pending, reloads the exact binding, decides, and verifies durable terminal state |
+| Locked final suite | Passed locally: 33 unit/API, 16 PostgreSQL integration and 2 Node UI tests; Ruff, strict mypy, Bandit and `pip-audit` passed |
+
+**Remaining M1 release blockers:** named Architecture/Security approval, source and
+artifact hashes, immutable release evidence, full empty/error/denied/accessibility
+coverage, operational rollback rehearsal, and an independent security acceptance
+review. The local M1 journey is implemented, but it is not production release
+authorization.
 
 ## Release gate rules
 

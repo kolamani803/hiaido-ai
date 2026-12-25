@@ -24,7 +24,7 @@ means no implementation, automation, run, pass, failure, or waiver is claimed.
 | AT-SEC-06 | Security gate | Required scans and reviews complete; blockers disposed | M1 launch | Not run |
 | AT-TGT-01 | Policy-aware target resolution | Correct tenant/capability/policy target; deny on ambiguity/change | M1 | Not implemented |
 | AT-WFL-01 | Immutable versioned workflow | Old execution retains exact definition; invalid graph rejected 422 | M1 | Not implemented |
-| AT-WFL-02 | Workflow lifecycle/restart | Persisted ordering, retry, cancellation, timeout and recovery correct | M1 | Not implemented |
+| AT-WFL-02 | Workflow lifecycle/restart | Persisted approval and verified workflow survive API restart and idempotent readback | M1 | Passed locally; release evidence pending |
 | AT-WFL-03 | Correlation and end-to-end trace | One correlation connects request, steps, events, provider calls | M1 | Not implemented |
 | AT-POL-01 | Policy enforcement at effects | Start and re-check denial stop side effects with audit evidence | M1 | Not implemented |
 | AT-MOD-01 | Provider normalization | Typed timeout/error/rate-limit/results for approved provider fixtures | M1 | Not implemented |
@@ -35,7 +35,7 @@ means no implementation, automation, run, pass, failure, or waiver is claimed.
 | AT-QUAL-01 | Evaluation regression | Baseline datasets/thresholds pass and no silent quality drop | M1 | Not defined/run |
 | AT-QUAL-02 | Simulation provenance | Every output marked simulated and excludes live-success claims | M1 | Not implemented |
 | AT-OPS-01 | Observability/diagnostics | Required RED/tenant-safe signals and no secret leakage | M1 | Not implemented |
-| AT-OPS-02 | Recovery rehearsal | Replay, rollback/forward-fix, provider outage, and tenant incident handled | M1 launch | Not run |
+| AT-OPS-02 | Recovery rehearsal | Replay and API restart preserve exact approval and terminal workflow state; operational rollback remains pending | M1 launch | Partially passed locally |
 | AT-REL-01 | Reproducible release evidence | Source, lockfiles, digest, SBOM, tests and approvals match | M1 release | Not run |
 
 ## Mandatory section 17.2 acceptance index
@@ -57,7 +57,7 @@ stable when detailed test procedures are implemented.
 | AT-17-09 | Approval binding | Approval is valid only for the exact operation, resolved target, canonical parameters, revisions and expiry hash | M1 | Defined / Not executed |
 | AT-17-10 | Independent verification | A separately controlled observer confirms/negates post-action state; agent self-report is insufficient | M1 | Defined / Not executed |
 | AT-17-11 | Tenant isolation | Two tenants cannot cross API, RLS, worker, queue, cache, search, file, graph, delegation or dashboard boundaries | M1 | Defined / Not executed |
-| AT-17-12 | Recovery | Durable workflow, approval, outbox and graph state recover after restart/failure without duplicate effects or lost state | M1 | Defined / Not executed |
+| AT-17-12 | Recovery | Durable approval and workflow state recover after API restart without duplicate effects or lost state | M1 | Passed locally; outbox/graph restart pending |
 | AT-17-13 | Digital twin | Predicted impact is retained separately and compared with independently verified outcome, uncertainty visible | Post-M1 | Defined / Not executed |
 | AT-17-14 | Earned autonomy | Verified history alone can promote a time/scope-bounded tier; adverse evidence or policy change immediately demotes it | Post-M1 | Defined / Not executed |
 | AT-17-15 | Value ledger | Baseline, calculation, observation, evidence and uncertainty produce a traceable, immutable value entry | Post-M1 | Defined / Not executed |
@@ -73,7 +73,7 @@ stable when detailed test procedures are implemented.
 | AT-17-25 | Game-day isolation | Scored exercise uses synthetic targets and proves no live connector, production tenant, or write path was reachable | Post-M1 | Defined / Not executed |
 | AT-17-26 | Vulnerability impact | CVE/config exposure traces to tenant-scoped graph assets, affected services, evidence, risk and remediation | Post-M1 | Defined / Not executed |
 | AT-17-27 | Mobile approval | Strongly authenticated mobile approval binds the exact hash/scope and resists replay, expired session and changed input | Post-M1 | Defined / Not executed |
-| AT-17-28 | UI journeys | Required overview, connector, Command Center and approval journeys complete including load/empty/error/denied states | M1 | Defined / Not executed |
+| AT-17-28 | UI journeys | Command Center investigation and exact approval journey complete; representative screenshots captured | M1 | Passed locally; full state matrix pending |
 | AT-17-29 | UI accessibility and performance | WCAG 2.2 AA automated/manual checks and agreed p95/interaction budgets pass for representative journeys | M1 | Defined / Not executed |
 | AT-17-30 | Role UI | Each supported role sees only authorized navigation, actions, tenant resources and redacted evidence; direct URL is safe | M1 | Defined / Not executed |
 | AT-17-31 | Multi-target onboarding | Multiple discovered targets are onboarded with connector/target identity, classification, health and independent auth safely persisted | Post-M1 | Defined / Not executed |

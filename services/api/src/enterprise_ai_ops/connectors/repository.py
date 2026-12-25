@@ -25,6 +25,8 @@ class ConnectorRepository(Protocol):
 
     async def get_connector(self, connector_id: UUID) -> ConnectorRecord | None: ...
 
+    async def list_connectors(self) -> list[ConnectorRecord]: ...
+
     async def lock_connector(self, connector_id: UUID) -> ConnectorRecord | None: ...
 
     async def start_discovery(self, connector_id: UUID) -> DiscoveryRunRecord: ...
@@ -129,6 +131,19 @@ class PostgresConnectorRepository:
         )
         row = result.mappings().one_or_none()
         return ConnectorRecord.model_validate(dict(row)) if row is not None else None
+
+    async def list_connectors(self) -> list[ConnectorRecord]:
+        result = await self._session.execute(
+            text(
+                """
+                SELECT * FROM connector
+                WHERE tenant_id = :tenant_id
+                ORDER BY environment, name
+                """
+            ),
+            {"tenant_id": self._tenant_id},
+        )
+        return [ConnectorRecord.model_validate(dict(row)) for row in result.mappings()]
 
     async def lock_connector(self, connector_id: UUID) -> ConnectorRecord | None:
         result = await self._session.execute(

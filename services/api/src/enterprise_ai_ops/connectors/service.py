@@ -104,6 +104,9 @@ class ConnectorService:
             raise ConnectorNotFoundError("connector was not found")
         return await self._repository.list_targets(connector_id)
 
+    async def list_connectors(self) -> list[ConnectorRecord]:
+        return await self._repository.list_connectors()
+
     async def capabilities(self, connector_id: UUID | None) -> list[CapabilityRecord]:
         return await self._repository.list_capabilities(connector_id)
 

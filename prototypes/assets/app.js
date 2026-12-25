@@ -113,4 +113,136 @@
   if (reset) {
     reset.addEventListener("click", function () { window.location.reload(); });
   }
+
+  function apiHeaders(token, tenant) {
+    return {
+      "Authorization": "Bearer " + token.trim(),
+      "X-Tenant-Id": tenant.trim(),
+      "Content-Type": "application/json"
+    };
+  }
+
+  async function api(path, options) {
+    var response = await fetch(path, options);
+    var body = await response.json();
+    if (!response.ok) {
+      throw new Error(body.detail || body.message || ("Request failed: " + response.status));
+    }
+    return body;
+  }
+
+  var investigationForm = document.querySelector("[data-m1-investigate-form]");
+  if (investigationForm) {
+    investigationForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var token = document.querySelector("[data-m1-token]").value;
+      var tenant = document.querySelector("[data-m1-tenant]").value;
+      var query = document.querySelector("[data-m1-query]").value;
+      var status = document.querySelector("[data-m1-session-status]");
+      var output = document.querySelector("[data-m1-investigation-output]");
+      status.textContent = "Resolving seeded connector and governed agent…";
+      output.hidden = true;
+      try {
+        var headers = apiHeaders(token, tenant);
+        var connectors = await api("/api/v1/connectors", {headers: headers});
+        if (!connectors.length) throw new Error("No simulation connector is seeded.");
+        var connector = connectors[0];
+        var investigation = await api("/api/v1/investigations", {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({connector_id: connector.id, query: query})
+        });
+        var proposal = await api("/api/v1/actions", {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({investigation_id: investigation.id})
+        });
+        output.replaceChildren();
+        var title = document.createElement("h3");
+        title.textContent = "SIMULATION RESULT · " + investigation.status;
+        var summary = document.createElement("pre");
+        summary.className = "code";
+        summary.textContent = JSON.stringify({
+          investigation_id: investigation.id,
+          confidence: investigation.confidence,
+          checks: investigation.checks,
+          findings: investigation.findings,
+          approval_id: proposal.approval.id,
+          target_key: proposal.approval.approval.target_key,
+          operation: proposal.approval.approval.operation,
+          expires_at: proposal.approval.expires_at
+        }, null, 2);
+        var approval = document.createElement("a");
+        approval.className = "btn primary";
+        approval.href = "approval-detail.html?approval=" + proposal.approval.id;
+        approval.textContent = "Review exact approval";
+        output.append(title, summary, approval);
+        output.hidden = false;
+        sessionStorage.setItem("m1-tenant", tenant);
+        status.textContent = "Investigation complete and approval proposal created.";
+      } catch (error) {
+        status.textContent = error.message;
+        toast(error.message);
+      }
+    });
+  }
+
+  var approvalRoot = document.querySelector("[data-m1-approval]");
+  if (approvalRoot) {
+    var tokenField = document.querySelector("[data-m1-approver-token]");
+    var tenantField = document.querySelector("[data-m1-approver-tenant]");
+    var idField = document.querySelector("[data-m1-approval-id]");
+    var bindingField = document.querySelector("[data-m1-approval-binding]");
+    var approveButton = document.querySelector("[data-m1-approve]");
+    var resultField = document.querySelector("[data-m1-workflow-result]");
+    tenantField.value = sessionStorage.getItem("m1-tenant") || tenantField.value;
+    idField.value = new URLSearchParams(window.location.search).get("approval") || "";
+    var loadedApproval = null;
+
+    document.querySelector("[data-m1-load-approval]").addEventListener("click", async function () {
+      try {
+        loadedApproval = await api("/api/v1/approvals/" + encodeURIComponent(idField.value), {
+          headers: apiHeaders(tokenField.value, tenantField.value)
+        });
+        bindingField.textContent = JSON.stringify({
+          approval_hash: loadedApproval.approval_hash,
+          expires_at: loadedApproval.expires_at,
+          binding: loadedApproval.approval
+        }, null, 2);
+        approveButton.disabled = false;
+        toast("Exact approval binding loaded.");
+      } catch (error) {
+        bindingField.textContent = error.message;
+        approveButton.disabled = true;
+      }
+    });
+
+    approveButton.addEventListener("click", async function () {
+      if (!loadedApproval) return;
+      approveButton.disabled = true;
+      try {
+        var decided = await api("/api/v1/approvals/" + encodeURIComponent(idField.value) + "/decision", {
+          method: "POST",
+          headers: apiHeaders(tokenField.value, tenantField.value),
+          body: JSON.stringify({
+            approved: true,
+            reason: "M1 browser journey verification",
+            approval_hash: loadedApproval.approval_hash,
+            approval: loadedApproval.approval
+          })
+        });
+        resultField.textContent = JSON.stringify({
+          status: decided.workflow_run.status,
+          verification: decided.workflow_run.verification,
+          live_call: false,
+          simulated: true
+        }, null, 2);
+        resultField.hidden = false;
+        toast("Simulation approved and independently verified.");
+      } catch (error) {
+        resultField.textContent = error.message;
+        resultField.hidden = false;
+      }
+    });
+  }
 })();

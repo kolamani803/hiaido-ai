@@ -20,10 +20,10 @@ feature may start before this exit gate.
 | M1-006 | Minimal Intelligence Graph | Resources/dependencies traversable with target, provenance, evidence and confidence | M1-005 | Intelligence | Implemented; 13 integration tests |
 | M1-007 | Governed read-only domain agent | Factory, allowlist, immutable capability binding, simulation-only deterministic execution | M1-005/002 | Agent | Implemented |
 | M1-008 | Generated AutoDash dashboard | Declarative schema, target-resolved bindings, no arbitrary code | M1-005 | Dashboard | Implemented |
-| M1-009 | Command Center high-CPU investigation | Plan, evidence, observations/hypotheses/recommendation; backend complete | M1-006/007/008 | Orchestration/UX | Backend implemented; UI wiring pending |
+| M1-009 | Command Center high-CPU investigation | Plan, evidence, observations/hypotheses/recommendation; authenticated API journey | M1-006/007/008 | Orchestration/UX | Implemented; browser evidence |
 | M1-010 | Approved simulated remediation | Exact actor/target/params binding; simulation-only; expiry and self-approval checks | M1-003/007/009 | Workflow/Policy | Implemented |
-| M1-011 | Independent verification and incident update | Independent before/after verifier, workflow state and audit evidence | M1-010 | Workflow | Implemented; UI pending |
-| M1-012 | Required acceptance tests and recovery | Tenant isolation, approval invalidation, simulation safety, and restart recovery pass | All | QA/Security | Planned |
+| M1-011 | Independent verification and incident update | Independent before/after verifier, workflow state and audit evidence | M1-010 | Workflow | Implemented; verified UI result |
+| M1-012 | Required acceptance tests and recovery | Tenant isolation, approval invalidation, simulation safety, and restart recovery pass | All | QA/Security | Implemented; independent gate pending |
 
 ## M1 exit evidence
 

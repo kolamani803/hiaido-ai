@@ -1,4 +1,4 @@
-.PHONY: dev down migrate seed-db seed-demo test test-isolation lint typecheck security prototype
+.PHONY: dev down api migrate bootstrap-db seed-db seed-demo seed-m1 demo-token approver-token test test-isolation lint typecheck security prototype
 
 dev:
 	@test -f .env || cp .env.example .env
@@ -18,6 +18,18 @@ seed-db: bootstrap-db
 	uv run $(if $(wildcard .env),--env-file .env,) python -m enterprise_ai_ops.simulation.seed
 
 seed-demo: seed-db
+
+seed-m1: seed-db
+	uv run --env-file .env python -m enterprise_ai_ops.simulation.bootstrap_m1
+
+demo-token:
+	@COMMAND=token uv run --env-file .env python -m enterprise_ai_ops.simulation.bootstrap_m1
+
+approver-token:
+	@COMMAND=approver-token uv run --env-file .env python -m enterprise_ai_ops.simulation.bootstrap_m1
+
+api:
+	uv run --env-file .env uvicorn enterprise_ai_ops.api.main:app --host 127.0.0.1 --port 8000
 
 test:
 	uv run python -m unittest discover -s tests -p 'test_*.py'

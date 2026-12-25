@@ -387,6 +387,59 @@ class M1WorkflowPostgresTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(decision.json()["workflow_run"]["status"], "cancelled")
                 self.assertIsNone(decision.json()["workflow_run"]["before_metrics"])
 
+    async def test_durable_approval_and_workflow_survive_api_restart(self) -> None:
+        approval_id: UUID
+        approval_hash: str
+        approval_binding: dict[str, object]
+        workflow_id: UUID
+        app = create_app(self.settings)
+        async with app.router.lifespan_context(app):
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                operator, _, _, investigation = await self._journey_prefix(client)
+                proposal = await client.post(
+                    "/api/v1/actions",
+                    headers=operator,
+                    json={"investigation_id": investigation["id"]},
+                )
+                self.assertEqual(proposal.status_code, 201, proposal.text)
+                bundle = proposal.json()
+                approval_id = UUID(bundle["approval"]["id"])
+                workflow_id = UUID(bundle["workflow_run"]["id"])
+                approval_hash = bundle["approval"]["approval_hash"]
+                approval_binding = bundle["approval"]["approval"]
+
+        restarted_app = create_app(self.settings)
+        async with restarted_app.router.lifespan_context(restarted_app):
+            transport = httpx.ASGITransport(app=restarted_app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                approver = self._headers("demo-approver")
+                loaded = await client.get(
+                    f"/api/v1/approvals/{approval_id}",
+                    headers=approver,
+                )
+                self.assertEqual(loaded.status_code, 200, loaded.text)
+                self.assertEqual(loaded.json()["approval_hash"], approval_hash)
+                self.assertEqual(loaded.json()["approval"], approval_binding)
+
+                decided = await client.post(
+                    f"/api/v1/approvals/{approval_id}/decision",
+                    headers=approver,
+                    json={
+                        "approved": True,
+                        "approval_hash": approval_hash,
+                        "approval": approval_binding,
+                    },
+                )
+                self.assertEqual(decided.status_code, 200, decided.text)
+                self.assertEqual(decided.json()["workflow_run"]["status"], "verified")
+                restored = await client.get(
+                    f"/api/v1/workflow-runs/{workflow_id}",
+                    headers=self._headers("demo-operator"),
+                )
+                self.assertEqual(restored.status_code, 200, restored.text)
+                self.assertEqual(restored.json(), decided.json()["workflow_run"])
+
 
 if __name__ == "__main__":
     unittest.main()

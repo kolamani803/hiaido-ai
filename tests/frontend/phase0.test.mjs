@@ -7,3 +7,21 @@ test("prototype index is available and labels simulation", async () => {
   assert.match(html, /SIMULATION/i);
   assert.match(html, /Command Center/);
 });
+
+test("M1 UI contract keeps tokens masked and exact approval simulation-only", async () => {
+  const [commandCenter, approval, script] = await Promise.all([
+    readFile(new URL("../../prototypes/command-center.html", import.meta.url), "utf8"),
+    readFile(new URL("../../prototypes/approval-detail.html", import.meta.url), "utf8"),
+    readFile(new URL("../../prototypes/assets/app.js", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(commandCenter, /data-m1-token type="password"/);
+  assert.match(commandCenter, /data-m1-investigate-form/);
+  assert.match(approval, /data-m1-approver-token type="password"/);
+  assert.match(approval, /data-m1-approve/);
+  assert.match(script, /approval_hash: loadedApproval\.approval_hash/);
+  assert.match(script, /approval: loadedApproval\.approval/);
+  assert.match(script, /live_call: false/);
+  assert.match(script, /simulated: true/);
+  assert.doesNotMatch(script, /sessionStorage\.setItem\("m1-token"/);
+});

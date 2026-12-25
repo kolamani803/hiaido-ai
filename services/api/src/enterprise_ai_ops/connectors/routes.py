@@ -107,6 +107,13 @@ async def create_connector(
     return connector
 
 
+@router.get("/connectors", response_model=list[ConnectorRecord])
+async def list_connectors(
+    service: Annotated[ConnectorService, Depends(get_connector_service)],
+) -> list[ConnectorRecord]:
+    return await service.list_connectors()
+
+
 @router.post(
     "/connectors/{connector_id}/discoveries",
     response_model=DiscoveryRunRecord,

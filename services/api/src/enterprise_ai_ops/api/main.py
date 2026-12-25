@@ -2,6 +2,7 @@ import logging
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 from enterprise_ai_ops_security.identity import RequestIdentity, Role
@@ -16,10 +17,11 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from starlette.responses import Response
+from starlette.staticfiles import StaticFiles
 
 from enterprise_ai_ops.agents.routes import router as agent_router
 from enterprise_ai_ops.api.auth import TokenVerifier, create_token_verifier
-from enterprise_ai_ops.api.config import Settings, get_settings
+from enterprise_ai_ops.api.config import Environment, Settings, get_settings
 from enterprise_ai_ops.api.context import RequestContext
 from enterprise_ai_ops.api.dependencies import get_request_identity
 from enterprise_ai_ops.api.errors import ServiceUnavailableError, install_error_handlers
@@ -122,6 +124,9 @@ def create_app(
         remediation_adapters or synthetic_remediation_adapter_registry()
     )
     install_error_handlers(app)
+    prototype_dir = Path(__file__).resolve().parents[5] / "prototypes"
+    if configured.environment is not Environment.PRODUCTION and prototype_dir.is_dir():
+        app.mount("/ui", StaticFiles(directory=prototype_dir, html=True), name="ui")
     app.include_router(connector_router)
     app.include_router(graph_router)
     app.include_router(agent_router)
@@ -198,3 +203,6 @@ def create_app(
         return StatusResponse(status="ready")
 
     return app
+
+
+app = create_app()

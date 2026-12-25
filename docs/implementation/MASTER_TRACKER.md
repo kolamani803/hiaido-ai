@@ -22,11 +22,11 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | AGENT-01 | Agent factory from capability manifests | M1/4 | current-manifest/stale-binding tests | Agent | Implemented M1 |
 | AGENT-02 | Governed read-only agent identity and capability allowlist | M1 | write/approval/simulation tests | Agent | Implemented M1 |
 | AGENT-03 | A2A cards, delegation, evaluation, suspension | 4 | A2A acceptance | Agent | Planned |
-| ORCH-01 | Structured plans, scoped tool routing, evidence aggregation | M1/4 | investigation test | Orchestration | Planned |
+| ORCH-01 | Structured plans, scoped tool routing, evidence aggregation | M1/4 | investigation test | Orchestration | Implemented M1 |
 | ORCH-02 | Target disambiguation, selector injection, fan-out limits | 2/7 | routing acceptance | Orchestration | Planned |
 | DASH-01 | Declarative schema and approved component registry | M1/5 | no-JS + schema-binding tests | Dashboard | Implemented M1 |
 | DASH-02 | Generate a useful dashboard from manifest/data | M1/5 | target-resolved generated schema tests | Dashboard | Implemented M1 |
-| OPS-01 | Observe-investigate-plan-simulate-approve-execute-verify | M1/6 | end-to-end PostgreSQL test | Workflow | Implemented backend |
+| OPS-01 | Observe-investigate-plan-simulate-approve-execute-verify | M1/6 | end-to-end PostgreSQL and browser evidence | Workflow | Implemented M1 |
 | OPS-02 | Approval binding hash and invalidation on parameter change | M1/6 | mutation/self-approval/expiry tests | Policy | Implemented |
 | OPS-03 | Simulation safety boundary against live connectors | M1/6 | adapter safety tests | Safety | Implemented |
 | OPS-04 | Independent post-action verification | M1/6 | verifier + before/after metrics | Workflow | Implemented |
@@ -37,10 +37,10 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | TENANT-02 | RLS and isolation across API/workers/cache/search/files | M1/7 | signed-context direct PostgreSQL tests | Security | Partial: database/API |
 | AUDIT-01 | Tamper-evident audit for identity, discovery, policy, actions | M1 | hash-chain and append-only PostgreSQL test | Trust | Implemented foundation |
 | POLICY-01 | Fail-closed deterministic policy at every sensitive boundary | M1 | JWT/RBAC/capability write-disable tests | Policy | Partial |
-| UX-01 | Operations overview and Command Center journey | M1 | Playwright + screenshots | UX | Phase 0 prototype; API wiring pending |
+| UX-01 | Operations overview and Command Center journey | M1 | browser journey + screenshots | UX | Implemented M1 |
 | UX-02 | WCAG 2.2 AA, loading/error/empty/denied states | M1 onward | axe + journeys | UX | Planned |
 | NFR-01 | M1 API p95, discovery, dashboard and stream targets | M1 | performance evidence | SRE | Unverified |
-| NFR-02 | Recovery without lost durable workflow state | M1/8 | recovery test | Platform | Planned |
+| NFR-02 | Recovery without lost durable workflow state | M1/8 | restart recovery integration test | Platform | Implemented M1 |
 | SEC-01 | SSRF, egress, output limits, injection and secret controls | 2/8 | security suite | Security | Planned |
 | RELEASE-01 | SBOM, scans, migration, rollback and deployment evidence | 8 | release evidence | Release | Planned |
 | LIC-01 | Apache 2.0 notices, third-party and model terms review | 9 | legal review | Legal | Human gate |

@@ -9,8 +9,8 @@ Architecture and Security approvals and source-artifact hashes.
 | G0 Spec/package traceability | Mappings to specification and design pack | Architecture | Pending named review | `MASTER_TRACKER.md` |
 | G1 Architecture sign-off | ADR-0001–0005; ERD; API; security models; UX prototypes; known limitations | Architecture + Security + Product | **OPEN** | Product sponsor instruction "Proceed"; named architecture/security evidence required |
 | G2 M1 scope freeze | G1 + accepted backlog and estimates | Product + Engineering | **CONDITIONAL: M1-BASELINE-1** | Reversible foundation only until G1 |
-| G3 Build readiness | Toolchain, environments, implementation standards | Engineering | In progress | Build/run/test reproducibility |
-| G4 M1 acceptance | All applicable AT-* and release evidence | Product + Security + QA | Not started | Signed release evidence index |
+| G3 Build readiness | Toolchain, environments, implementation standards | Engineering | Implemented locally; CI evidence pending | Build/run/test reproducibility |
+| G4 M1 acceptance | All applicable AT-* and release evidence | Product + Security + QA | Conditional engineering evidence | Signed release evidence, named approvals, source hashes |
 
 ## Phase 0 deliverables
 
