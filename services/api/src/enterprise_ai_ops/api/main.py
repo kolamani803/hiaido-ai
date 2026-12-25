@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from starlette.responses import Response
 
+from enterprise_ai_ops.agents.routes import router as agent_router
 from enterprise_ai_ops.api.auth import TokenVerifier, create_token_verifier
 from enterprise_ai_ops.api.config import Settings, get_settings
 from enterprise_ai_ops.api.context import RequestContext
@@ -29,6 +30,18 @@ from enterprise_ai_ops.connectors.adapters import (
     synthetic_adapter_registry,
 )
 from enterprise_ai_ops.connectors.routes import router as connector_router
+from enterprise_ai_ops.dashboards.routes import router as dashboard_router
+from enterprise_ai_ops.graph.adapters import (
+    GraphDiscoveryAdapter,
+    synthetic_graph_adapter_registry,
+)
+from enterprise_ai_ops.graph.routes import router as graph_router
+from enterprise_ai_ops.investigations.routes import router as investigation_router
+from enterprise_ai_ops.workflows.adapters import (
+    SimulationRemediationAdapter,
+    synthetic_remediation_adapter_registry,
+)
+from enterprise_ai_ops.workflows.routes import router as workflow_router
 
 ReadyCheck = Callable[[], Awaitable[None]]
 logger = logging.getLogger(__name__)
@@ -68,6 +81,8 @@ def create_app(
     token_verifier: TokenVerifier | None = None,
     ready_check: ReadyCheck | None = None,
     connector_adapters: Mapping[str, ConnectorAdapter] | None = None,
+    graph_adapters: Mapping[str, GraphDiscoveryAdapter] | None = None,
+    remediation_adapters: Mapping[str, SimulationRemediationAdapter] | None = None,
 ) -> FastAPI:
     configured = settings or get_settings()
     engine: AsyncEngine | None = None
@@ -102,8 +117,17 @@ def create_app(
     app.state.token_verifier = token_verifier or create_token_verifier(configured)
     app.state.settings = configured
     app.state.connector_adapters = connector_adapters or synthetic_adapter_registry()
+    app.state.graph_adapters = graph_adapters or synthetic_graph_adapter_registry()
+    app.state.remediation_adapters = (
+        remediation_adapters or synthetic_remediation_adapter_registry()
+    )
     install_error_handlers(app)
     app.include_router(connector_router)
+    app.include_router(graph_router)
+    app.include_router(agent_router)
+    app.include_router(dashboard_router)
+    app.include_router(investigation_router)
+    app.include_router(workflow_router)
 
     @app.middleware("http")
     async def request_context(

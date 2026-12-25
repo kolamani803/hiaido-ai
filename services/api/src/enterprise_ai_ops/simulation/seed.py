@@ -48,18 +48,28 @@ async def _upsert_actor(
 
 
 async def _grant_membership(
-    connection: AsyncConnection, tenant_id: UUID, actor_id: UUID, identifier: UUID
+    connection: AsyncConnection,
+    tenant_id: UUID,
+    actor_id: UUID,
+    identifier: UUID,
+    *,
+    roles: list[str] | None = None,
 ) -> None:
     await connection.execute(
         text(
             """
             INSERT INTO tenant_membership (id, tenant_id, actor_id, roles)
-            VALUES (:id, :tenant_id, :actor_id, ARRAY['tenant_admin']::varchar[])
+            VALUES (:id, :tenant_id, :actor_id, CAST(:roles AS varchar[]))
             ON CONFLICT (tenant_id, actor_id)
             DO UPDATE SET roles = EXCLUDED.roles
             """
         ),
-        {"id": identifier, "tenant_id": tenant_id, "actor_id": actor_id},
+        {
+            "id": identifier,
+            "tenant_id": tenant_id,
+            "actor_id": actor_id,
+            "roles": roles or ["tenant_admin"],
+        },
     )
 
 
@@ -69,11 +79,15 @@ async def _seed() -> tuple[UUID, UUID]:
         raise RuntimeError("MIGRATION_DATABASE_URL is required")
     issuer = os.environ.get("SEED_ISSUER", os.environ.get("JWT_LOCAL_ISSUER", LOCAL_ISSUER))
     demo_subject = os.environ.get("SEED_DEMO_SUBJECT", "demo-operator")
+    approver_subject = os.environ.get("SEED_DEMO_APPROVER_SUBJECT", "demo-approver")
     test_subject = os.environ.get("SEED_TEST_SUBJECT", "test-operator")
 
     demo_tenant_id = uuid5(UUID_NAMESPACE, "enterprise-ai-ops:demo-organization")
     test_tenant_id = uuid5(UUID_NAMESPACE, "enterprise-ai-ops:test-customer")
     demo_actor_id = uuid5(UUID_NAMESPACE, f"enterprise-ai-ops:actor:{issuer}:{demo_subject}")
+    approver_actor_id = uuid5(
+        UUID_NAMESPACE, f"enterprise-ai-ops:actor:{issuer}:{approver_subject}"
+    )
     test_actor_id = uuid5(UUID_NAMESPACE, f"enterprise-ai-ops:actor:{issuer}:{test_subject}")
 
     engine = create_async_engine(migration_url, pool_pre_ping=True)
@@ -82,12 +96,25 @@ async def _seed() -> tuple[UUID, UUID]:
             demo_tenant = await _upsert_tenant(connection, DEMO_NAME, demo_tenant_id)
             test_tenant = await _upsert_tenant(connection, TEST_CUSTOMER_NAME, test_tenant_id)
             demo_actor = await _upsert_actor(connection, issuer, demo_subject, demo_actor_id)
+            approver_actor = await _upsert_actor(
+                connection, issuer, approver_subject, approver_actor_id
+            )
             test_actor = await _upsert_actor(connection, issuer, test_subject, test_actor_id)
             await _grant_membership(
                 connection,
                 demo_tenant,
                 demo_actor,
                 uuid5(UUID_NAMESPACE, f"enterprise-ai-ops:membership:{demo_tenant}:{demo_actor}"),
+            )
+            await _grant_membership(
+                connection,
+                demo_tenant,
+                approver_actor,
+                uuid5(
+                    UUID_NAMESPACE,
+                    f"enterprise-ai-ops:membership:{demo_tenant}:{approver_actor}",
+                ),
+                roles=["approver"],
             )
             await _grant_membership(
                 connection,

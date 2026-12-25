@@ -65,6 +65,24 @@ do not satisfy M1 or production acceptance criteria.
 | Locked Python/dependency suite | Passed: 33 tests, strict mypy, Ruff, Bandit, pip-audit |
 | Frontend baseline | Passed: one Node test |
 
+## M1 backend vertical-slice evidence
+
+| Check | Result |
+|---|---|
+| Graph | Passed: 5 target-scoped resources, collision-safe identity, evidenced depth-limited traversal |
+| Agent | Passed: read-only approved allowlist, current-manifest drift checks, deterministic execution and output-schema validation |
+| Dashboard | Passed: declarative panels, target resolution, no custom JavaScript, no invented fields |
+| Investigation | Passed: structured plan, evidence, observations/hypotheses/recommendation, unavailable/conflict reporting |
+| Approval | Passed: exact actor/target/params/hash binding, self-approval and mutation denial, expiry |
+| Simulation workflow | Passed: live connector rejection, before/after capture, independent verifier and idempotent terminal states |
+| End-to-end database | Passed: 15 PostgreSQL integration tests |
+| Locked suite | Passed: 48 Python tests (15 DB tests skipped without opt-in), one frontend test, Ruff, mypy, schema/migration upgrade |
+
+**Remaining M1 blockers:** wire the existing Command Center/Approval prototypes to
+the implemented APIs, add browser E2E screenshots, perform recovery/restart rehearsal,
+and complete an independent security acceptance review. The backend result does not
+claim the M1 user journey or full M1 acceptance is complete.
+
 ## Release gate rules
 
 - The candidate identity must bind every artifact to one immutable source revision.

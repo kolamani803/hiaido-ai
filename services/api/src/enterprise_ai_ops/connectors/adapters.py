@@ -125,6 +125,28 @@ class SyntheticInProcessServer:
                     },
                     "required": ["period"],
                 },
+                {
+                    "type": "object",
+                    "properties": {
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "timestamp": {"type": "string"},
+                                    "cpu_utilization_percent": {"type": "number"},
+                                    "memory_utilization_percent": {"type": "number"},
+                                },
+                                "required": [
+                                    "timestamp",
+                                    "cpu_utilization_percent",
+                                    "memory_utilization_percent",
+                                ],
+                            },
+                        }
+                    },
+                    "required": ["items"],
+                },
             ),
             MCPTool(
                 name="update_record",
@@ -152,6 +174,42 @@ class SyntheticInProcessServer:
                     "semantic_class": "record.update",
                     "domain": "records",
                     "target_selector": {"target_key": "target-primary"},
+                },
+            ),
+            MCPTool(
+                name="set_compute_capacity",
+                description="Set bounded compute capacity in the deterministic simulation.",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "capacity_units": {
+                            "type": "integer",
+                            "minimum": 8,
+                            "maximum": 16,
+                        },
+                    },
+                    "required": ["capacity_units"],
+                },
+                outputSchema={
+                    "type": "object",
+                    "properties": {
+                        "before": {"type": "object"},
+                        "after": {"type": "object"},
+                        "simulation": {"type": "boolean"},
+                    },
+                    "required": ["before", "after", "simulation"],
+                },
+                annotations=MCPAnnotations(
+                    readOnlyHint=False,
+                    destructiveHint=False,
+                    idempotentHint=True,
+                    openWorldHint=True,
+                ),
+                _meta={
+                    "semantic_class": "compute.capacity.set",
+                    "domain": "compute",
+                    "target_selector": {"target_key": "target-primary"},
+                    "simulation_only": True,
                 },
             ),
             MCPTool(
@@ -186,12 +244,14 @@ class SyntheticInProcessServer:
         semantic_class: str,
         domain: str,
         input_schema: JsonObject,
+        output_schema: JsonObject | None = None,
     ) -> MCPTool:
         return MCPTool(
             name=name,
             description=description,
             inputSchema=input_schema,
-            outputSchema={
+            outputSchema=output_schema
+            or {
                 "type": "object",
                 "properties": {"items": {"type": "array", "items": {"type": "object"}}},
             },

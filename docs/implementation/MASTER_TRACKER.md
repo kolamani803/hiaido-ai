@@ -16,20 +16,20 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | INT-04 | Classification, risk, manifest versioning, drift | M1/2 | drift/version database tests | Capability | Implemented M1 |
 | INT-05 | Multi-target discovery and selector mapping | 2 | multi-target tests | Integration | Planned |
 | INT-06 | Unknown MCP support without vendor-specific code | M1/2 | randomized source-name unit/integration tests | QA | Implemented in-process |
-| GRAPH-01 | Tenant/connector/target-qualified resource identity | M1/3 | graph tests | Intelligence | Planned |
-| GRAPH-02 | Relationships with provenance, confidence, evidence | M1/3 | traversal test | Intelligence | Planned |
+| GRAPH-01 | Tenant/connector/target-qualified resource identity | M1/3 | collision + signed-RLS PostgreSQL tests | Intelligence | Implemented M1 |
+| GRAPH-02 | Relationships with provenance, confidence, evidence | M1/3 | traversal + evidence uniqueness tests | Intelligence | Implemented M1 |
 | GRAPH-03 | Operational memory and permission-aware retrieval | 3 | memory tests | Intelligence | Planned |
-| AGENT-01 | Agent factory from capability manifests | M1/4 | factory test | Agent | Planned |
-| AGENT-02 | Governed read-only agent identity and capability allowlist | M1 | policy test | Agent | Planned |
+| AGENT-01 | Agent factory from capability manifests | M1/4 | current-manifest/stale-binding tests | Agent | Implemented M1 |
+| AGENT-02 | Governed read-only agent identity and capability allowlist | M1 | write/approval/simulation tests | Agent | Implemented M1 |
 | AGENT-03 | A2A cards, delegation, evaluation, suspension | 4 | A2A acceptance | Agent | Planned |
 | ORCH-01 | Structured plans, scoped tool routing, evidence aggregation | M1/4 | investigation test | Orchestration | Planned |
 | ORCH-02 | Target disambiguation, selector injection, fan-out limits | 2/7 | routing acceptance | Orchestration | Planned |
-| DASH-01 | Declarative schema and approved component registry | M1/5 | schema test | Dashboard | Planned |
-| DASH-02 | Generate a useful dashboard from manifest/data | M1/5 | AutoDash acceptance | Dashboard | Planned |
-| OPS-01 | Observe-investigate-plan-simulate-approve-execute-verify | M1/6 | end-to-end test | Workflow | Planned |
-| OPS-02 | Approval binding hash and invalidation on parameter change | M1/6 | approval test | Policy | Planned |
-| OPS-03 | Simulation safety boundary against live connectors | M1/6 | isolation test | Safety | Planned |
-| OPS-04 | Independent post-action verification | M1/6 | verification test | Workflow | Planned |
+| DASH-01 | Declarative schema and approved component registry | M1/5 | no-JS + schema-binding tests | Dashboard | Implemented M1 |
+| DASH-02 | Generate a useful dashboard from manifest/data | M1/5 | target-resolved generated schema tests | Dashboard | Implemented M1 |
+| OPS-01 | Observe-investigate-plan-simulate-approve-execute-verify | M1/6 | end-to-end PostgreSQL test | Workflow | Implemented backend |
+| OPS-02 | Approval binding hash and invalidation on parameter change | M1/6 | mutation/self-approval/expiry tests | Policy | Implemented |
+| OPS-03 | Simulation safety boundary against live connectors | M1/6 | adapter safety tests | Safety | Implemented |
+| OPS-04 | Independent post-action verification | M1/6 | verifier + before/after metrics | Workflow | Implemented |
 | TWIN-01 | Predicted impact compared with verified outcome | 6 | twin acceptance | Intelligence | Backlog |
 | TRUST-01 | Verified-history promotion and immediate demotion | 6 | earned autonomy test | Agent | Backlog |
 | VALUE-01 | Traceable baseline and proof-of-value ledger | 7 | ledger acceptance | Outcome | Backlog |
@@ -37,7 +37,7 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | TENANT-02 | RLS and isolation across API/workers/cache/search/files | M1/7 | signed-context direct PostgreSQL tests | Security | Partial: database/API |
 | AUDIT-01 | Tamper-evident audit for identity, discovery, policy, actions | M1 | hash-chain and append-only PostgreSQL test | Trust | Implemented foundation |
 | POLICY-01 | Fail-closed deterministic policy at every sensitive boundary | M1 | JWT/RBAC/capability write-disable tests | Policy | Partial |
-| UX-01 | Operations overview and Command Center journey | M1 | Playwright + screenshots | UX | Planned |
+| UX-01 | Operations overview and Command Center journey | M1 | Playwright + screenshots | UX | Phase 0 prototype; API wiring pending |
 | UX-02 | WCAG 2.2 AA, loading/error/empty/denied states | M1 onward | axe + journeys | UX | Planned |
 | NFR-01 | M1 API p95, discovery, dashboard and stream targets | M1 | performance evidence | SRE | Unverified |
 | NFR-02 | Recovery without lost durable workflow state | M1/8 | recovery test | Platform | Planned |

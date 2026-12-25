@@ -28,6 +28,10 @@ TEST_DATABASE_URL=postgresql+asyncpg://enterprise_ai_ops_app:local-runtime-only@
 It must run against a database that has already received `make migrate` and
 `make seed-db`. Do not treat RLS as verified unless this command passes.
 
+Connector credential inputs must be allow-listed secret-manager references
+(`vault://`, `kms://`, or `secret-manager://`). Raw credentials are rejected, and
+ordinary connector responses exclude the stored reference value.
+
 ## Connector discovery
 
 Connector configuration is protocol-neutral and contains only an adapter key,

@@ -53,7 +53,17 @@ class ConnectorCreate(StrictModel):
     simulation: bool = True
     transport: ConnectorTransport
     adapter_key: Annotated[str, Field(min_length=1, max_length=100)]
-    credential_ref: Annotated[str, Field(min_length=1, max_length=500)] | None = None
+    credential_ref: (
+        Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=500,
+                pattern=r"^(vault|kms|secret-manager)://[A-Za-z0-9._:/=@+-]+$",
+            ),
+        ]
+        | None
+    ) = None
 
     @model_validator(mode="after")
     def require_safe_simulation_transport(self) -> "ConnectorCreate":
@@ -71,7 +81,7 @@ class ConnectorRecord(StrictModel):
     transport: ConnectorTransport
     adapter_key: str
     status: ConnectorStatus
-    credential_ref: str | None
+    credential_ref: str | None = Field(default=None, exclude=True)
     created_at: datetime
     updated_at: datetime
 

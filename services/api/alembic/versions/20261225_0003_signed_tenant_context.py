@@ -104,32 +104,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute(
-        """
-        DROP POLICY tenant_membership_tenant_isolation ON tenant_membership;
-        CREATE POLICY tenant_membership_tenant_isolation
-            ON tenant_membership
-            FOR ALL
-            TO enterprise_ai_ops_runtime
-            USING (tenant_id::text = current_setting('app.current_tenant', true))
-            WITH CHECK (tenant_id::text = current_setting('app.current_tenant', true));
-
-        DROP POLICY project_tenant_isolation ON project;
-        CREATE POLICY project_tenant_isolation
-            ON project
-            FOR ALL
-            TO enterprise_ai_ops_runtime
-            USING (tenant_id::text = current_setting('app.current_tenant', true))
-            WITH CHECK (tenant_id::text = current_setting('app.current_tenant', true));
-
-        DROP POLICY audit_event_tenant_isolation ON audit_event;
-        CREATE POLICY audit_event_tenant_isolation
-            ON audit_event
-            FOR ALL
-            TO enterprise_ai_ops_runtime
-            USING (tenant_id::text = current_setting('app.current_tenant', true))
-            WITH CHECK (tenant_id::text = current_setting('app.current_tenant', true));
-        """
+    raise RuntimeError(
+        "Downgrade forbidden: removing signed tenant proofs would re-enable "
+        "runtime-forgeable tenant selection"
     )
-    op.execute("DROP FUNCTION app_validate_tenant_context(uuid)")
-    op.drop_table("app_context_secret")
