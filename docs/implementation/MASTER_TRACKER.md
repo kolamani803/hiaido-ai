@@ -12,10 +12,10 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | P0-BLD-01 | Reproducible monorepo, lite profile, CI, tests | 0 | Makefile, compose, CI | Platform | Implemented |
 | INT-01 | Protocol-neutral connector and capability contract | 2 | unknown MCP test | Integration | Planned |
 | INT-02 | Streamable HTTP and isolated STDIO worker | 2 | protocol tests | Integration | Planned |
-| INT-03 | Discovery of tools, resources, prompts, targets | M1/2 | discovery tests | Integration | Planned |
-| INT-04 | Classification, risk, manifest versioning, drift | M1/2 | drift acceptance | Capability | Planned |
+| INT-03 | Discovery of tools, resources, prompts, targets | M1/2 | synthetic and randomized discovery tests | Integration | Implemented M1 in-process |
+| INT-04 | Classification, risk, manifest versioning, drift | M1/2 | drift/version database tests | Capability | Implemented M1 |
 | INT-05 | Multi-target discovery and selector mapping | 2 | multi-target tests | Integration | Planned |
-| INT-06 | Unknown MCP support without vendor-specific code | M1/2 | unknown MCP test | QA | Planned |
+| INT-06 | Unknown MCP support without vendor-specific code | M1/2 | randomized source-name unit/integration tests | QA | Implemented in-process |
 | GRAPH-01 | Tenant/connector/target-qualified resource identity | M1/3 | graph tests | Intelligence | Planned |
 | GRAPH-02 | Relationships with provenance, confidence, evidence | M1/3 | traversal test | Intelligence | Planned |
 | GRAPH-03 | Operational memory and permission-aware retrieval | 3 | memory tests | Intelligence | Planned |
@@ -33,10 +33,10 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | TWIN-01 | Predicted impact compared with verified outcome | 6 | twin acceptance | Intelligence | Backlog |
 | TRUST-01 | Verified-history promotion and immediate demotion | 6 | earned autonomy test | Agent | Backlog |
 | VALUE-01 | Traceable baseline and proof-of-value ledger | 7 | ledger acceptance | Outcome | Backlog |
-| TENANT-01 | Two tenants, basic authentication/RBAC | M1 | tenant tests | Identity | Planned |
-| TENANT-02 | RLS and isolation across API/workers/cache/search/files | M1/7 | isolation acceptance | Security | Planned |
-| AUDIT-01 | Tamper-evident audit for identity, discovery, policy, actions | M1 | audit tests | Trust | Planned |
-| POLICY-01 | Fail-closed deterministic policy at every sensitive boundary | M1 | bypass tests | Policy | Planned |
+| TENANT-01 | Two tenants, basic authentication/RBAC | M1 | 33 unit/API tests; 6 RLS identity tests | Identity | Implemented |
+| TENANT-02 | RLS and isolation across API/workers/cache/search/files | M1/7 | signed-context direct PostgreSQL tests | Security | Partial: database/API |
+| AUDIT-01 | Tamper-evident audit for identity, discovery, policy, actions | M1 | hash-chain and append-only PostgreSQL test | Trust | Implemented foundation |
+| POLICY-01 | Fail-closed deterministic policy at every sensitive boundary | M1 | JWT/RBAC/capability write-disable tests | Policy | Partial |
 | UX-01 | Operations overview and Command Center journey | M1 | Playwright + screenshots | UX | Planned |
 | UX-02 | WCAG 2.2 AA, loading/error/empty/denied states | M1 onward | axe + journeys | UX | Planned |
 | NFR-01 | M1 API p95, discovery, dashboard and stream targets | M1 | performance evidence | SRE | Unverified |

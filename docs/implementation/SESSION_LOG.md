@@ -31,7 +31,9 @@ available.
 
 ## 2026-12-25 — Gate 1 approved
 
-The delivery sponsor instructed "Proceed". Phase 0 is closed and the M1 baseline is
-frozen as `M1-BASELINE-1`. M1 implementation starts with identity, tenant context,
-RBAC, database/RLS, and acceptance tests. The security, real-credential, production
-deployment and legal gates remain closed.
+The delivery sponsor instructed "Proceed". Phase 0 deliverables are complete and
+`M1-BASELINE-1` is conditionally activated for reversible foundation work. M1
+starts with identity, tenant context, RBAC, database/RLS, and acceptance tests.
+Formal Gate 1 remains open pending named Architecture/Security approval and
+source-artifact hashes; real credentials, production deployment and legal gates
+remain closed.

@@ -1,12 +1,14 @@
 # Phase and gate status
 
-As of 2026-12-25. Phase 0 is **complete and approved for M1 implementation**.
+As of 2026-12-25. Phase 0 deliverables are complete and the delivery sponsor has
+authorized reversible M1 foundation work. Formal Gate 1 remains open pending named
+Architecture and Security approvals and source-artifact hashes.
 
 | Gate | Required inputs | Owner | Status | Exit evidence |
 |---|---|---|---|---|
-| G0 Spec/package traceability | Mappings to specification and design pack | Architecture | Approved | `MASTER_TRACKER.md` |
-| G1 Architecture sign-off | ADR-0001–0005; ERD; API; security models; UX prototypes; known limitations | Product owner acting as delivery sponsor | **APPROVED** | User instruction "Proceed" on 2026-12-25 |
-| G2 M1 scope freeze | G1 + accepted backlog and estimates | Product + Engineering | **FROZEN: M1-BASELINE-1** | `M1_BACKLOG.md`, frozen 2026-12-25 |
+| G0 Spec/package traceability | Mappings to specification and design pack | Architecture | Pending named review | `MASTER_TRACKER.md` |
+| G1 Architecture sign-off | ADR-0001–0005; ERD; API; security models; UX prototypes; known limitations | Architecture + Security + Product | **OPEN** | Product sponsor instruction "Proceed"; named architecture/security evidence required |
+| G2 M1 scope freeze | G1 + accepted backlog and estimates | Product + Engineering | **CONDITIONAL: M1-BASELINE-1** | Reversible foundation only until G1 |
 | G3 Build readiness | Toolchain, environments, implementation standards | Engineering | In progress | Build/run/test reproducibility |
 | G4 M1 acceptance | All applicable AT-* and release evidence | Product + Security + QA | Not started | Signed release evidence index |
 
@@ -23,12 +25,13 @@ workflow, production deployment, or real integration is implemented.
 
 | Role | Name | Decision | Date | Notes/evidence |
 |---|---|---|---|---|
-| Architecture owner | Product owner delegate | Approved to proceed | 2026-12-25 | User instruction: "Proceed" |
+| Architecture owner | TBD | Pending | – | Durable named approval required |
 | Security owner | TBD; Copilot delivery controls applied | Pending independent review | – | M1 remains simulation-only |
 | Product owner | @kolamani803 | Approved | 2026-12-25 | User instruction: "Proceed" |
 | Engineering owner | Copilot delivery agent | Accepted | 2026-12-25 | Phase 0 scaffold and baseline |
 
-Gate 1 is recorded as approved by the delivery sponsor. Security remains required
-as an independent M1 acceptance gate; it does not authorize real credentials, live
-connectors, destructive operations, or public production deployment. M1 scope is
-frozen as `M1-BASELINE-1` against `M1_BACKLOG.md`.
+The delivery sponsor authorized reversible M1 foundation work, but this is not a
+substitute for named Architecture and Security approval. `M1-BASELINE-1` is a
+conditional working baseline. No irreversible implementation, real credentials,
+live connectors, destructive operations, or production deployment is authorized
+until Gate 1 is formally approved and recorded.

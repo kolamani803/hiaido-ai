@@ -33,3 +33,8 @@ dev = [
   "pytest>=9.0.3,<10",
   "ruff>=0.11,<1",
 ]
+
+[tool.pytest.ini_options]
+markers = [
+  "integration: requires an explicitly configured PostgreSQL test database",
+]

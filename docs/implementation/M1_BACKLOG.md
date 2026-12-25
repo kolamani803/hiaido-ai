@@ -1,8 +1,8 @@
 # M1 MVP vertical-slice backlog
 
-**Frozen baseline:** `M1-BASELINE-1`
-**Freeze date:** 2026-12-25
-**Approval:** User instruction "Proceed"
+**Conditional baseline:** `M1-BASELINE-1`
+**Activation date:** 2026-12-25
+**Sponsor authorization:** User instruction "Proceed" (reversible foundation work)
 
 ## Scope and exit rule
 
@@ -12,11 +12,11 @@ feature may start before this exit gate.
 
 | ID | Deliverable | Acceptance criteria | Dependencies | Owner | Status |
 |---|---|---|---|---|---|
-| M1-001 | Authentication, demo tenant and test customer, RBAC basics | Authenticated scoped requests; two tenants; negative access tests | G1 approval | Identity | Planned |
-| M1-002 | PostgreSQL tenant schema, migrations and RLS | Runtime role cannot cross tenants through direct or API access | M1-001 | Data/Security | Planned |
-| M1-003 | Scoped audit trail | Identity, connector, policy, approval, invocation and state-change events recorded | M1-001/002 | Trust | Planned |
-| M1-004 | Connector registry and lifecycle | One synthetic connector and one reference MCP server can be registered safely | M1-001/002/003 | Integration | Planned |
-| M1-005 | Discovery and manifest versioning | Tools/resources/prompts classified into typed versioned capabilities with drift detection | M1-004 | Capability | Planned |
+| M1-001 | Authentication, demo tenant and test customer, RBAC basics | Authenticated scoped requests; two tenants; negative access tests | Conditional G1 | Identity | Implemented; conditional gate |
+| M1-002 | PostgreSQL tenant schema, migrations and RLS | Runtime role cannot forge or cross tenant through direct/API access | M1-001 | Data/Security | Implemented; 6 RLS tests |
+| M1-003 | Scoped audit trail | Identity/connector review events are hash-chained and append-only | M1-001/002 | Trust | Implemented foundation |
+| M1-004 | Connector registry and lifecycle | Synthetic MCP-compatible in-process reference registered safely | M1-001/002/003 | Integration | Implemented; live transport deferred |
+| M1-005 | Discovery and manifest versioning | Five targets, randomized tools, selectors, drift and write disable | M1-004 | Capability | Implemented; 10 DB tests |
 | M1-006 | Minimal Intelligence Graph | Resources and dependencies traversable with target, provenance, evidence and confidence | M1-005 | Intelligence | Planned |
 | M1-007 | Governed read-only domain agent | Agent factory creates one agent from manifest; capability allowlist and identity enforced | M1-005/002 | Agent | Planned |
 | M1-008 | Generated AutoDash dashboard | Declarative dashboard schema generated from manifest and bound to synthetic/read-only data | M1-005 | Dashboard | Planned |

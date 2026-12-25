@@ -11,15 +11,43 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.9-alpine
+        env:
+          POSTGRES_DB: enterprise_ai_ops
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: local-development-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d enterprise_ai_ops"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      ENVIRONMENT: test
+      MIGRATION_DATABASE_URL: postgresql+psycopg://app:local-development-only@127.0.0.1:5432/enterprise_ai_ops
+      DATABASE_URL: postgresql+asyncpg://enterprise_ai_ops_app:local-runtime-only@127.0.0.1:5432/enterprise_ai_ops
+      TEST_DATABASE_URL: postgresql+asyncpg://enterprise_ai_ops_app:local-runtime-only@127.0.0.1:5432/enterprise_ai_ops
+      APP_DATABASE_ROLE: enterprise_ai_ops_app
+      APP_DATABASE_PASSWORD: local-runtime-only
+      JWT_SECRET_KEY: ci-test-only-key-not-a-production-secret
+      JWT_LOCAL_ISSUER: enterprise-ai-ops-local
+      JWT_LOCAL_AUDIENCE: enterprise-ai-ops-api
+      TENANT_CONTEXT_KEY: ci-test-only-tenant-context-key
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: uv sync --locked
+      - run: uv sync --all-packages --locked
+      - run: make seed-db
       - run: make test
+      - run: make test-isolation
       - run: node --test tests/frontend/*.test.mjs
       - run: uvx ruff check .
       - run: uvx ruff format --check .
+      - run: make typecheck
       - run: uvx bandit -r services packages -q

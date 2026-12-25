@@ -49,6 +49,22 @@ Status: Phase 0 evidence only; no M1 release candidate or production evidence ex
 These checks establish only that the Phase 0 scaffold is internally runnable. They
 do not satisfy M1 or production acceptance criteria.
 
+## M1 foundation evidence (conditional Gate 1)
+
+| Check | Result |
+|---|---|
+| JWT and required claims | Passed: missing `exp`, issuer, audience, subject and expired tokens rejected |
+| Tenant/RBAC routing | Passed: token role claims ignored; database memberships required |
+| Signed RLS context | Passed: runtime role cannot forge or select another tenant |
+| PostgreSQL migrations/seed | Passed: clean `make seed-db` using local lite stack |
+| Tenant/RLS audit suite | Passed: 10 PostgreSQL integration tests |
+| Append-only audit | Passed: hash chain verified; update permission denied |
+| Unknown randomized discovery | Passed: opaque names classified from schema/annotations |
+| Capability drift | Passed: changed fingerprint/version persisted |
+| Write safety | Passed: discovered writes default disabled and review cannot enable them |
+| Locked Python/dependency suite | Passed: 33 tests, strict mypy, Ruff, Bandit, pip-audit |
+| Frontend baseline | Passed: one Node test |
+
 ## Release gate rules
 
 - The candidate identity must bind every artifact to one immutable source revision.

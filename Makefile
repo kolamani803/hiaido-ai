@@ -1,18 +1,34 @@
-.PHONY: dev down seed-demo test lint typecheck security prototype
+.PHONY: dev down migrate seed-db seed-demo test test-isolation lint typecheck security prototype
 
 dev:
-	docker compose --profile lite up -d --wait
+	@test -f .env || cp .env.example .env
+	docker compose --env-file .env --profile lite up -d --wait
 
 down:
-	docker compose --profile lite down
+	@test -f .env || cp .env.example .env
+	docker compose --env-file .env --profile lite down
 
-seed-demo:
-	PYTHONPATH=services/api/src:packages/security-common/src \
-		uv run python -m enterprise_ai_ops.simulation.seed
+migrate:
+	uv run $(if $(wildcard .env),--env-file .env,) alembic -c services/api/alembic.ini upgrade head
+
+bootstrap-db: migrate
+	uv run $(if $(wildcard .env),--env-file .env,) python -m enterprise_ai_ops.db.bootstrap
+
+seed-db: bootstrap-db
+	uv run $(if $(wildcard .env),--env-file .env,) python -m enterprise_ai_ops.simulation.seed
+
+seed-demo: seed-db
 
 test:
 	uv run python -m unittest discover -s tests -p 'test_*.py'
 	node --test tests/frontend/*.test.mjs
+
+test-isolation:
+	@if [ -z "$$TEST_DATABASE_URL" ]; then \
+		echo "TEST_DATABASE_URL is required (use the migrated local runtime DATABASE_URL)"; \
+		exit 2; \
+	fi
+	uv run pytest -m integration tests/integration -q
 
 lint:
 	uvx ruff check .

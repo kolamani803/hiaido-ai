@@ -5,7 +5,7 @@
   "scripts": {
     "build": "echo \"Phase 0 has dependency-free HTML prototypes; portal build starts in M1\"",
     "test": "node --test tests/frontend/*.test.mjs",
-    "lint": "node --check prototypes/*.js"
+    "lint": "node --check prototypes/assets/app.js"
   },
   "workspaces": [
     "apps/*",

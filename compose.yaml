@@ -5,9 +5,11 @@ services:
     profiles: [lite]
     image: postgres:16.9-alpine
     environment:
-      POSTGRES_DB: enterprise_ai_ops
-      POSTGRES_USER: app
-      POSTGRES_PASSWORD: local-development-only
+      POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env}
+      APP_DATABASE_ROLE: ${APP_DATABASE_ROLE:?Copy .env.example to .env}
+      APP_DATABASE_PASSWORD: ${APP_DATABASE_PASSWORD:?Copy .env.example to .env}
     ports: ["5432:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d enterprise_ai_ops"]
@@ -16,6 +18,7 @@ services:
       retries: 12
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
 
   valkey:
     profiles: [lite]
