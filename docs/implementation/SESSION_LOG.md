@@ -1,0 +1,37 @@
+# Phase 0 session log
+
+## 2026-12-25 — Phase 0 integrated baseline
+
+### Scope
+
+Created the requested Phase 0 documentation package, monorepo scaffold, lite
+infrastructure profile, lockfile, CI workflow, simulation-scope guard, and four
+clickable dependency-free UX prototypes.
+
+### Results
+
+- Target architecture, ERD, API/version contracts, threat and tenant models drafted.
+- Five requested ADRs and a decision index drafted as proposed.
+- Requirement/acceptance traceability, candidate M1 backlog, status and phase gates
+  drafted.
+- M1 backlog now represents the required end-to-end vertical slice.
+- Required tracker and evidence filenames were normalized.
+
+### Verification
+
+Markdown sanity, Python unit tests, Node prototype tests, JavaScript syntax, and
+Ruff/Bandit checks are Phase 0 validation candidates; current final results are
+recorded in `../release/ACCEPTANCE_EVIDENCE.md`.
+
+### Outstanding
+
+Gate 1 architecture sign-off is open. M1 implementation, real credentials, live
+connectors, public deployment, legal approval, and production evidence are not
+available.
+
+## 2026-12-25 — Gate 1 approved
+
+The delivery sponsor instructed "Proceed". Phase 0 is closed and the M1 baseline is
+frozen as `M1-BASELINE-1`. M1 implementation starts with identity, tenant context,
+RBAC, database/RLS, and acceptance tests. The security, real-credential, production
+deployment and legal gates remain closed.

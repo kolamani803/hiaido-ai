@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Command Center · Enterprise AI OS</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="brand" href="index.html"><span class="brand-mark">✦</span> Enterprise AI OS</a>
+    <nav class="nav-section">
+      <div class="nav-label">Operate</div>
+      <a class="nav-link active" href="command-center.html"><span class="nav-icon">◫</span>Command Center</a>
+      <a class="nav-link" href="connector-hub.html"><span class="nav-icon">⌘</span>Connector Hub</a>
+      <a class="nav-link" href="dashboard-studio.html"><span class="nav-icon">▥</span>Dashboard Studio</a>
+      <a class="nav-link" href="approval-detail.html"><span class="nav-icon">✓</span>Approvals <span class="pill warning">4</span></a>
+      <div class="nav-label" style="margin-top:16px">Prototype</div>
+      <a class="nav-link" href="index.html"><span class="nav-icon">←</span>Suite index</a>
+    </nav>
+    <div class="sidebar-foot">Environment<br><strong style="color:#fff">Northstar demo tenant</strong><br>All activity is simulated.</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumbs">Operate / <strong>Command Center</strong></div>
+      <div class="top-actions"><span class="sim-badge">SIMULATION</span><button class="btn icon-btn" aria-label="Notifications" data-toast="Demo notifications: 4 approvals and 1 connector incident.">♢</button><span class="avatar" aria-label="Demo user Alex Morgan">AM</span></div>
+    </header>
+    <main class="main">
+      <section class="page-heading">
+        <div><h1>Command Center</h1><p>Portfolio signals, interventions, and governed work in one operating view.</p></div>
+        <div class="button-row"><button class="btn" data-toast="Demo report prepared locally; nothing was downloaded.">Export overview</button><button class="btn primary" data-toast="Demo incident workflow opened. No external action was taken.">Create intervention</button></div>
+      </section>
+      <div class="demo-note"><strong>DEMO DATA</strong><span>Northstar tenant metrics, incidents, agents, costs, and people below are synthetic and frozen for prototype review.</span></div>
+
+      <section class="grid four" aria-label="Portfolio metrics">
+        <article class="card metric"><div class="row between"><span class="metric-label">Operational AI assets</span><span class="pill success">Healthy</span></div><div class="metric-value">42</div><div class="metric-trend">+3 deployed this month</div></article>
+        <article class="card metric"><div class="row between"><span class="metric-label">Run success rate</span><span class="pill success">SLO met</span></div><div class="metric-value">99.2%</div><div class="metric-trend">+0.6% vs prior period</div></article>
+        <article class="card metric"><div class="row between"><span class="metric-label">Cost this month</span><span class="pill warning">Watch</span></div><div class="metric-value">$184.6k</div><div class="metric-trend warning">71% of $260k plan</div></article>
+        <article class="card metric"><div class="row between"><span class="metric-label">Pending approvals</span><span class="pill danger">2 urgent</span></div><div class="metric-value">4</div><div class="metric-trend warning">Oldest waiting 18h</div></article>
+      </section>
+
+      <div class="grid aside" style="margin-top:18px">
+        <section class="card">
+          <div class="card-header"><div><h2>Portfolio activity</h2><div class="subtle">Runs and policy checks · last 7 days</div></div><button class="btn" data-toast="Showing demo data for the last seven days.">Last 7 days ▾</button></div>
+          <div class="card-body">
+            <div class="chart" role="img" aria-label="Bar chart of successful AI runs: Monday 63, Tuesday 78, Wednesday 69, Thursday 88, Friday 75, Saturday 58, Sunday 92 percent">
+              <div class="bar" style="height:63%"><strong>Mon</strong></div><div class="bar" style="height:78%"><strong>Tue</strong></div><div class="bar" style="height:69%"><strong>Wed</strong></div><div class="bar accent" style="height:88%"><strong>Thu</strong></div><div class="bar" style="height:75%"><strong>Fri</strong></div><div class="bar" style="height:58%"><strong>Sat</strong></div><div class="bar" style="height:92%"><strong>Sun</strong></div>
+            </div>
+            <div class="row between" style="padding-top:12px"><div class="legend"><span>Successful runs</span></div><span class="subtle">2.8M events represented</span></div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-header"><h2>Attention needed</h2><span class="pill warning">3 items</span></div>
+          <div class="card-body stack">
+            <div class="risk-box"><div class="row between"><strong>Approvals aging</strong><span class="pill warning">Priority</span></div><p class="subtle">Pricing copilot release and two data access requests need review.</p><a class="btn" href="approval-detail.html">Review next</a></div>
+            <div><div class="row between"><strong>Connector health</strong><span class="pill danger">Degraded</span></div><p class="subtle">CRM sync is 43 minutes behind.</p></div>
+            <div class="divider"></div>
+            <div><div class="row between"><strong>Budget threshold</strong><span class="pill warning">71%</span></div><p class="subtle">Customer Care workspace is tracking 14% above plan.</p></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" style="margin-top:18px">
+        <div class="card-header"><h2>Governed work queue</h2><button class="btn" data-toast="Demo queue filters reset.">Filter</button></div>
+        <div class="tabs" data-tabs data-tab-root>
+          <button class="tab active" data-tab="approvals" role="tab" aria-selected="true">Approvals <span class="pill">4</span></button>
+          <button class="tab" data-tab="incidents" role="tab" aria-selected="false">Incidents <span class="pill">1</span></button>
+          <button class="tab" data-tab="actions" role="tab" aria-selected="false">Recommended actions</button>
+        </div>
+        <div data-panel="approvals" data-tab-root>
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>Request</th><th>Asset</th><th>Risk</th><th>Owner</th><th>Waiting</th></tr></thead>
+            <tbody>
+              <tr><td><a href="approval-detail.html">Enable CRM access scope</a><div class="subtle">APR-2049 · Production change</div></td><td>Revenue Assistant</td><td><span class="pill warning">Medium</span></td><td>Jamie Chen</td><td>18h</td></tr>
+              <tr><td><a href="approval-detail.html">Update pricing prompt policy</a><div class="subtle">APR-2051 · Policy change</div></td><td>Pricing Copilot</td><td><span class="pill danger">High</span></td><td>Morgan Reed</td><td>7h</td></tr>
+              <tr><td><a href="approval-detail.html">Publish support dashboard</a><div class="subtle">APR-2054 · Visibility change</div></td><td>Service Insights</td><td><span class="pill success">Low</span></td><td>Alex Morgan</td><td>2h</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div data-panel="incidents" hidden><div class="card-body"><strong>CRM synchronization degraded</strong><p class="subtle">Demo incident INC-0182 · Data freshness 43 minutes behind target.</p><button class="btn" data-toast="Demo incident detail selected.">Inspect incident</button></div></div>
+        <div data-panel="actions" hidden><div class="card-body"><strong>Right-size support summarizer capacity</strong><p class="subtle">Demo recommendation could reduce estimated monthly spend by $8.2k with no quality impact.</p><button class="btn" data-toast="Demo recommendation saved to review queue.">Queue for review</button></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

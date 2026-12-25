@@ -1,0 +1,67 @@
+# M1 acceptance and release evidence index
+
+Status: Phase 0 evidence only; no M1 release candidate or production evidence exists.
+
+## Candidate identity
+
+| Field | Value |
+|---|---|
+| Release | TBD |
+| Source revision | TBD |
+| Build/container digest(s) | TBD |
+| Lockfile/dependency manifest hashes | TBD |
+| Configuration digest | TBD |
+| Database migration revision | TBD |
+| Build start/end (UTC) | TBD |
+| Builder identity/version | TBD |
+| Approval record | TBD |
+
+## Required evidence
+
+| Evidence ID | Artifact | Generator / version | Revision / immutable URI | Result | Owner |
+|---|---|---|---|---|---|
+| EV-BLD-01 | Reproducible build log and digest comparison | TBD | – | Not run | Release |
+| EV-SBOM-01 | SBOM and component license report | TBD | – | Not run | Security |
+| EV-SCAN-01 | SAST/dependency/secret/image scan bundle | TBD | – | Not run | Security |
+| EV-TEST-01 | Unit/integration/contract test reports | TBD | – | Not run | QA |
+| EV-SEC-01 | Isolation, injection, simulation and auth suite | TBD | – | Not run | Security |
+| EV-QUAL-01 | Evaluation regression report and corpus hash | TBD | – | Not run | QA |
+| EV-DATA-01 | Fresh/upgrade migration test | TBD | – | Not run | Data |
+| EV-API-01 | OpenAPI snapshot and compatibility diff | TBD | – | Not run | API |
+| EV-OPS-01 | Recovery/rollback rehearsal record | TBD | – | Not run | SRE |
+| EV-APP-01 | G1–G4 approvals and risk exceptions | Manual | – | Pending | Owners |
+| EV-HASH-01 | SHA-256 manifest over all artifacts | TBD | – | Not run | Release |
+
+## Phase 0 executed checks (2026-12-25)
+
+| Check | Result | Scope |
+|---|---|---|
+| Python unit tests | Passed: 3 tests | Phase 0 simulation-scope guard |
+| Node prototype test | Passed: 1 test | Prototype index and simulation label |
+| Ruff lint and format | Passed | Python and tests |
+| mypy strict | Passed, 4 source files | `services/api/src`, `packages/security-common/src` |
+| Bandit | Passed, no findings | `services`, `packages` |
+| `pip-audit --local` | Passed after upgrading pytest to 9.0.3 | Current uv environment |
+| Prototype link check | Passed: 5 HTML pages and all local links | `prototypes/` |
+| JavaScript syntax | Passed | `prototypes/assets/app.js` |
+| Docker Compose startup | Passed: postgres, valkey, mailpit and opa started | Lite profile |
+
+These checks establish only that the Phase 0 scaffold is internally runnable. They
+do not satisfy M1 or production acceptance criteria.
+
+## Release gate rules
+
+- The candidate identity must bind every artifact to one immutable source revision.
+- All required acceptance tests pass or a formally approved exception explicitly
+  names the risk, compensating control, owner, and expiry.
+- No critical/high security finding, open architecture blocker, unapproved ADR, or
+  failed tenant/simulation test can be waived by release tooling alone.
+- Evidence is immutable and access-controlled. Signed URLs, local paths, screenshots,
+  and mutable branch links are not durable evidence.
+- “Phase 0” generates no release artifact and does not authorize deployment.
+
+## Rollback and post-release fields (future)
+
+Record migration compatibility, rollback-safe/forward-only decision, prior version,
+rollback trigger, verification steps, incident channel, and post-release observation
+window. All values are TBD.

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connector Hub · Enterprise AI OS</title><link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="brand" href="index.html"><span class="brand-mark">✦</span> Enterprise AI OS</a>
+    <nav class="nav-section"><div class="nav-label">Operate</div>
+      <a class="nav-link" href="command-center.html"><span class="nav-icon">◫</span>Command Center</a>
+      <a class="nav-link active" href="connector-hub.html"><span class="nav-icon">⌘</span>Connector Hub</a>
+      <a class="nav-link" href="dashboard-studio.html"><span class="nav-icon">▥</span>Dashboard Studio</a>
+      <a class="nav-link" href="approval-detail.html"><span class="nav-icon">✓</span>Approvals <span class="pill warning">4</span></a>
+      <div class="nav-label" style="margin-top:16px">Prototype</div><a class="nav-link" href="index.html"><span class="nav-icon">←</span>Suite index</a>
+    </nav>
+    <div class="sidebar-foot">Environment<br><strong style="color:#fff">Northstar demo tenant</strong><br>All connections are simulated.</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="crumbs">Operate / <strong>Connector Hub</strong></div><div class="top-actions"><span class="sim-badge">SIMULATION</span><button class="btn icon-btn" aria-label="Connector health settings" data-toast="Demo connector health policy: check every 5 minutes.">⚙</button><span class="avatar" aria-label="Demo user Alex Morgan">AM</span></div></header>
+    <main class="main">
+      <section class="page-heading"><div><h1>Connector Hub</h1><p>Bring approved enterprise context into AI workloads—without losing data control.</p></div><div class="button-row"><button class="btn" data-toast="Synthetic connector inventory has been refreshed.">Refresh status</button><button class="btn primary" data-toast="Demo custom connector request started. No provider was contacted.">+ Request connector</button></div></section>
+      <div class="demo-note"><strong>DEMO DATA</strong><span>Provider logos, connection states, credentials, schemas, and health signals are synthetic. Connect and disconnect buttons change only this browser page.</span></div>
+
+      <section class="grid four">
+        <article class="card metric"><div class="metric-label">Connected systems</div><div class="metric-value">12</div><div class="metric-trend">9 business · 3 AI infrastructure</div></article>
+        <article class="card metric"><div class="metric-label">Healthy connectors</div><div class="metric-value">11</div><div class="metric-trend">91.7% of active estate</div></article>
+        <article class="card metric"><div class="metric-label">Data products exposed</div><div class="metric-value">68</div><div class="metric-trend">42 governed · 26 restricted</div></article>
+        <article class="card metric"><div class="metric-label">Records synchronized today</div><div class="metric-value">2.4M</div><div class="metric-trend warning">43 min average lag on CRM</div></article>
+      </section>
+
+      <section class="card" style="margin-top:18px">
+        <div class="toolbar">
+          <label class="search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search connectors" aria-label="Search connectors" data-search=".connector-card"></label>
+          <select class="select" aria-label="Filter connector status"><option>All statuses</option><option>Connected</option><option>Degraded</option><option>Available</option></select>
+          <select class="select" aria-label="Filter connector category"><option>All categories</option><option>Business systems</option><option>Data platforms</option><option>AI providers</option></select>
+          <span style="margin-left:auto" class="subtle">8 demo connectors shown</span>
+        </div>
+        <div class="card-body">
+          <div class="grid three">
+            <article class="card connector-card">
+              <div class="row between"><span class="connector-logo" aria-hidden="true">☁</span><span class="pill success" data-connection-status>Connected</span></div>
+              <h3 style="margin-top:14px">Customer Cloud</h3><p>Sales accounts, approved contacts, opportunities, and account-level entitlements.</p>
+              <div class="subtle">Last sync 4 min ago · 6 datasets</div><button class="btn" style="margin-top:16px;width:100%" data-connector-toggle aria-pressed="true">Disconnect</button>
+            </article>
+            <article class="card connector-card">
+              <div class="row between"><span class="connector-logo" aria-hidden="true">▦</span><span class="pill success" data-connection-status>Connected</span></div>
+              <h3 style="margin-top:14px">Enterprise Lakehouse</h3><p>Governed semantic products, tables, lineage, and access policies for analytics agents.</p>
+              <div class="subtle">Last sync 2 min ago · 24 datasets</div><button class="btn" style="margin-top:16px;width:100%" data-connector-toggle aria-pressed="true">Disconnect</button>
+            </article>
+            <article class="card connector-card">
+              <div class="row between"><span class="connector-logo" aria-hidden="true">◇</span><span class="pill warning" data-connection-status>Degraded</span></div>
+              <h3 style="margin-top:14px">Service Desk</h3><p>Case history, knowledge articles, service levels, and synthetic support interactions.</p>
+              <div class="subtle">Last sync 43 min ago · 9 datasets</div><button class="btn primary" style="margin-top:16px;width:100%" data-toast="Demo diagnostic started: token valid, endpoint latency elevated.">Diagnose</button>
+            </article>
+            <article class="card connector-card">
+              <div class="row between"><span class="connector-logo" aria-hidden="true">#</span><span class="pill warning" data-connection-status>Available</span></div>
+              <h3 style="margin-top:14px">Team Collaboration</h3><p>Approved channels, decisions, meeting summaries, and governed team knowledge.</p>
+              <div class="subtle">OAuth · 12 scopes available</div><button class="btn primary" style="margin-top:16px;width:100%" data-connector-toggle aria-pressed="false">Connect</button>
+            </article>
+            <article class="card connector-card">
+              <div class="row between"><span class="connector-logo" aria-hidden="true">AI</span><span class="pill success" data-connection-status>Connected</span></div>
+              <h3 style="margin-top:14px">Model Gateway</h3><p>Approved foundation models, usage quotas, fallback routing, and policy evaluation.</p>
+              <div class="subtle">Route healthy · 8 models</div><button class="btn" style="margin-top:16px;width:100%" data-connector-toggle aria-pressed="true">Disconnect</button>
+            </article>
+            <article class="card connector-card">
+              <div class="row between"><span class="connector-logo" aria-hidden="true">✓</span><span class="pill success" data-connection-status>Connected</span></div>
+              <h3 style="margin-top:14px">Work Management</h3><p>Projects, tasks, owners, delivery status, and approved planning metadata.</p>
+              <div class="subtle">Last sync 7 min ago · 4 datasets</div><button class="btn" style="margin-top:16px;width:100%" data-connector-toggle aria-pressed="true">Disconnect</button>
+            </article>
+            <article class="card connector-card">
+              <div class="row between"><span class="connector-logo" aria-hidden="true">⌂</span><span class="pill warning" data-connection-status>Available</span></div>
+              <h3 style="margin-top:14px">Document Repository</h3><p>Permitted documents, classifications, retention labels, and document-level ACLs.</p>
+              <div class="subtle">Requires admin consent</div><button class="btn primary" style="margin-top:16px;width:100%" data-connector-toggle aria-pressed="false">Connect</button>
+            </article>
+            <article class="card connector-card">
+              <div class="row between"><span class="connector-logo" aria-hidden="true">＋</span><span class="pill blue">Partner</span></div>
+              <h3 style="margin-top:14px">Custom connector</h3><p>Define an approved integration using the connector development kit and security template.</p>
+              <div class="subtle">Build · review · certify</div><button class="btn" style="margin-top:16px;width:100%" data-toast="Demo connector development request created.">Start request</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid two" style="margin-top:18px">
+        <article class="card"><div class="card-header"><h2>Connection policy</h2><span class="pill success">Enforced</span></div><div class="card-body stack"><div class="row between"><span>Minimum TLS</span><strong>1.3</strong></div><div class="row between"><span>Credential ownership</span><strong>Managed identity</strong></div><div class="row between"><span>Rotation target</span><strong>≤ 90 days</strong></div><div class="row between"><span>Egress region</span><strong>Tenant-approved</strong></div></div></article>
+        <article class="card"><div class="card-header"><h2>Recent activity</h2><button class="btn" data-toast="Demo audit view opened.">View audit trail</button></div><div class="card-body timeline">
+          <div class="timeline-item"><span class="timeline-dot"></span><div><strong>Lakehouse schema validated</strong><p>By System · 2 minutes ago · Demo</p></div></div>
+          <div class="timeline-item"><span class="timeline-dot"></span><div><strong>Service Desk lag threshold exceeded</strong><p>By Monitor · 43 minutes ago · Demo</p></div></div>
+          <div class="timeline-item"><span class="timeline-dot"></span><div><strong>Work Management rotated credential</strong><p>By Alex Morgan · Yesterday · Demo</p></div></div>
+        </div></article>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

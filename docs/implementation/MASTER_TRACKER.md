@@ -1,0 +1,68 @@
+# Master requirements and acceptance tracker
+
+Status: Phase 0 baseline. `Planned` means documented, not implemented. `Implemented`
+requires passing automated acceptance evidence. Section 27 remains frozen until M1.
+
+| ID | Requirement | Phase | Evidence / test | Owner | Status |
+|---|---|---|---|---|---|
+| P0-DOC-01 | Target architecture, ERD, and versioned API contracts | 0 | architecture docs | Architecture | Documented |
+| P0-SEC-01 | Threat model and tenant-isolation design | 0 | security docs | Security | Documented |
+| P0-ADR-01 | ADRs for module topology, RLS, simulation, selectors, hosting | 0 | ADR-0001–0005 | Architecture | Proposed |
+| P0-UX-01 | Clickable four-screen architecture prototypes | 0 | prototypes; frontend test | UX | Implemented |
+| P0-BLD-01 | Reproducible monorepo, lite profile, CI, tests | 0 | Makefile, compose, CI | Platform | Implemented |
+| INT-01 | Protocol-neutral connector and capability contract | 2 | unknown MCP test | Integration | Planned |
+| INT-02 | Streamable HTTP and isolated STDIO worker | 2 | protocol tests | Integration | Planned |
+| INT-03 | Discovery of tools, resources, prompts, targets | M1/2 | discovery tests | Integration | Planned |
+| INT-04 | Classification, risk, manifest versioning, drift | M1/2 | drift acceptance | Capability | Planned |
+| INT-05 | Multi-target discovery and selector mapping | 2 | multi-target tests | Integration | Planned |
+| INT-06 | Unknown MCP support without vendor-specific code | M1/2 | unknown MCP test | QA | Planned |
+| GRAPH-01 | Tenant/connector/target-qualified resource identity | M1/3 | graph tests | Intelligence | Planned |
+| GRAPH-02 | Relationships with provenance, confidence, evidence | M1/3 | traversal test | Intelligence | Planned |
+| GRAPH-03 | Operational memory and permission-aware retrieval | 3 | memory tests | Intelligence | Planned |
+| AGENT-01 | Agent factory from capability manifests | M1/4 | factory test | Agent | Planned |
+| AGENT-02 | Governed read-only agent identity and capability allowlist | M1 | policy test | Agent | Planned |
+| AGENT-03 | A2A cards, delegation, evaluation, suspension | 4 | A2A acceptance | Agent | Planned |
+| ORCH-01 | Structured plans, scoped tool routing, evidence aggregation | M1/4 | investigation test | Orchestration | Planned |
+| ORCH-02 | Target disambiguation, selector injection, fan-out limits | 2/7 | routing acceptance | Orchestration | Planned |
+| DASH-01 | Declarative schema and approved component registry | M1/5 | schema test | Dashboard | Planned |
+| DASH-02 | Generate a useful dashboard from manifest/data | M1/5 | AutoDash acceptance | Dashboard | Planned |
+| OPS-01 | Observe-investigate-plan-simulate-approve-execute-verify | M1/6 | end-to-end test | Workflow | Planned |
+| OPS-02 | Approval binding hash and invalidation on parameter change | M1/6 | approval test | Policy | Planned |
+| OPS-03 | Simulation safety boundary against live connectors | M1/6 | isolation test | Safety | Planned |
+| OPS-04 | Independent post-action verification | M1/6 | verification test | Workflow | Planned |
+| TWIN-01 | Predicted impact compared with verified outcome | 6 | twin acceptance | Intelligence | Backlog |
+| TRUST-01 | Verified-history promotion and immediate demotion | 6 | earned autonomy test | Agent | Backlog |
+| VALUE-01 | Traceable baseline and proof-of-value ledger | 7 | ledger acceptance | Outcome | Backlog |
+| TENANT-01 | Two tenants, basic authentication/RBAC | M1 | tenant tests | Identity | Planned |
+| TENANT-02 | RLS and isolation across API/workers/cache/search/files | M1/7 | isolation acceptance | Security | Planned |
+| AUDIT-01 | Tamper-evident audit for identity, discovery, policy, actions | M1 | audit tests | Trust | Planned |
+| POLICY-01 | Fail-closed deterministic policy at every sensitive boundary | M1 | bypass tests | Policy | Planned |
+| UX-01 | Operations overview and Command Center journey | M1 | Playwright + screenshots | UX | Planned |
+| UX-02 | WCAG 2.2 AA, loading/error/empty/denied states | M1 onward | axe + journeys | UX | Planned |
+| NFR-01 | M1 API p95, discovery, dashboard and stream targets | M1 | performance evidence | SRE | Unverified |
+| NFR-02 | Recovery without lost durable workflow state | M1/8 | recovery test | Platform | Planned |
+| SEC-01 | SSRF, egress, output limits, injection and secret controls | 2/8 | security suite | Security | Planned |
+| RELEASE-01 | SBOM, scans, migration, rollback and deployment evidence | 8 | release evidence | Release | Planned |
+| LIC-01 | Apache 2.0 notices, third-party and model terms review | 9 | legal review | Legal | Human gate |
+| OPENAPI-01 | Build unseen OpenAPI connector; writes disabled | Post-M1 | API builder test | Integration | Frozen |
+| POST-01 | Evidence-linked postmortem and approved communications | Post-M1 | postmortem test | Agent | Frozen |
+| FINOPS-01 | Verified cost optimization through approval flow | Post-M1 | FinOps test | Outcome | Frozen |
+| VULN-01 | CVE/config exposure traced to services | Post-M1 | vulnerability test | Security | Frozen |
+| GAME-01 | Isolated scored game day with no live connector | Post-M1 | game-day test | Simulation | Frozen |
+| AIR-01 | Sovereign no-egress investigation mode | Post-M1 | sovereign test | Platform | Frozen |
+| MOBILE-01 | Strongly authenticated exact mobile approval | Post-M1 | mobile test | UX | Frozen |
+
+## Mandatory acceptance tests
+
+The complete executable index is `acceptance-test-tracker.md`. It covers unknown
+MCP, drift, agent factory, A2A, AutoDash, graph, RCA, simulation safety, approval
+binding, verification, tenant isolation, recovery, twin, earned autonomy, value
+ledger, runbook compiler, change risk, skill packs, federated privacy, compliance
+evidence, API connectors, postmortems, sovereign mode, FinOps, game day,
+vulnerability impact, mobile approval, UI journeys, accessibility/performance,
+role UI, and all multi-target routing cases.
+
+## Change control
+
+After M1 scope freeze, changes require an accepted ADR/change ID, security and
+tenant-impact assessment, acceptance delta, owner approval, and phase status update.

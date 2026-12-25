@@ -1,0 +1,8 @@
+[project]
+name = "enterprise-ai-ops-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["enterprise-ai-ops-security-common"]
+
+[tool.uv.sources]
+enterprise-ai-ops-security-common = { workspace = true }

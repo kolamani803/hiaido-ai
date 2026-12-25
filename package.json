@@ -1,0 +1,14 @@
+{
+  "name": "enterprise-ai-ops",
+  "private": true,
+  "packageManager": "pnpm@10.12.4",
+  "scripts": {
+    "build": "echo \"Phase 0 has dependency-free HTML prototypes; portal build starts in M1\"",
+    "test": "node --test tests/frontend/*.test.mjs",
+    "lint": "node --check prototypes/*.js"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
