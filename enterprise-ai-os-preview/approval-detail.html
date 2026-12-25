@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approval Detail · Enterprise AI OS</title><link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="brand" href="index.html"><span class="brand-mark">✦</span> Enterprise AI OS</a>
+    <nav class="nav-section"><div class="nav-label">Operate</div><a class="nav-link" href="command-center.html"><span class="nav-icon">◫</span>Command Center</a><a class="nav-link" href="connector-hub.html"><span class="nav-icon">⌘</span>Connector Hub</a><a class="nav-link" href="dashboard-studio.html"><span class="nav-icon">▥</span>Dashboard Studio</a><a class="nav-link active" href="approval-detail.html"><span class="nav-icon">✓</span>Approvals <span class="pill warning">4</span></a><div class="nav-label" style="margin-top:16px">Prototype</div><a class="nav-link" href="index.html"><span class="nav-icon">←</span>Suite index</a></nav>
+    <div class="sidebar-foot">Reviewer<br><strong style="color:#fff">Alex Morgan · Demo</strong><br>Decision actions are simulated.</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="crumbs"><a href="command-center.html">Approvals</a> / <strong>APR-2049</strong></div><div class="top-actions"><span class="sim-badge">SIMULATION</span><button class="btn icon-btn" aria-label="More approval actions" data-toast="Demo actions: copy request, add watcher, download evidence.">•••</button><span class="avatar" aria-label="Demo user Alex Morgan">AM</span></div></header>
+    <main class="main">
+      <section class="page-heading"><div><span class="pill warning">Awaiting review</span><h1 style="margin-top:10px">Enable CRM access scope</h1><p>APR-2049 · Revenue Assistant · Requested by Jamie Chen (demo) 18 hours ago</p></div><div class="button-row"><button class="btn" data-toast="Demo context link copied.">Copy link</button><a class="btn" href="command-center.html">Back to queue</a></div></section>
+      <div class="demo-note"><strong>DEMO DATA</strong><span>This request, risk evaluation, evidence, people, code diff, and decision are synthetic. Approval buttons only update this simulated page.</span></div>
+      <div id="decision-status" role="status" class="status-banner" hidden></div>
+
+      <div class="grid aside" style="margin-top:18px">
+        <div class="grid">
+          <section class="card">
+            <div class="card-header"><h2>Change summary</h2><span class="pill warning">Medium risk</span></div>
+            <div class="card-body">
+              <p style="margin-top:0">Grant the Revenue Assistant permission to read approved account opportunity stage and segment fields from the Customer Cloud connector for enterprise sales planning. Contact details and free-text notes remain excluded.</p>
+              <div class="grid three" style="margin-top:22px">
+                <div><div class="subtle">Change type</div><strong>Data scope expansion</strong></div>
+                <div><div class="subtle">Target environment</div><strong>Production</strong></div>
+                <div><div class="subtle">Requested duration</div><strong>Persistent</strong></div>
+              </div>
+              <div class="divider"></div>
+              <div class="grid three">
+                <div><div class="subtle">Business owner</div><strong>Taylor Patel (demo)</strong></div>
+                <div><div class="subtle">Technical owner</div><strong>Jamie Chen (demo)</strong></div>
+                <div><div class="subtle">Data steward</div><strong>Robin Ellis (demo)</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h2>Projected impact</h2><span class="subtle">Synthetic forecast</span></div>
+            <div class="card-body grid three">
+              <div><span class="subtle">Forecast accuracy</span><div class="metric-value" style="font-size:24px">+11%</div><span class="metric-trend">Expected improvement</span></div>
+              <div><span class="subtle">Planning cycle time</span><div class="metric-value" style="font-size:24px">−6h</div><span class="metric-trend">Expected reduction</span></div>
+              <div><span class="subtle">Sensitive fields</span><div class="metric-value" style="font-size:24px">0</div><span class="metric-trend">Excluded by policy</span></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h2>Policy evidence</h2><button class="btn" data-toast="All 12 demo policy checks are summarized on this page.">View all checks</button></div>
+            <div class="card-body stack">
+              <div class="row between"><span>✓ Approved business purpose</span><span class="pill success">Passed</span></div>
+              <div class="row between"><span>✓ Minimum required scope</span><span class="pill success">Passed</span></div>
+              <div class="row between"><span>✓ Sensitive data exclusions</span><span class="pill success">Passed</span></div>
+              <div class="row between"><span>! Data residency attestation expires in 42 days</span><span class="pill warning">Follow-up</span></div>
+              <div class="row between"><span>✓ Monitoring and rollback configured</span><span class="pill success">Passed</span></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h2>Requested data fields</h2><span class="pill blue">4 additions</span></div>
+            <div class="card-body">
+              <pre class="code">connector: customer-cloud-demo
+resource: opportunity
+mode: read
+fields:
+  + account_segment
+  + opportunity_stage
+  + forecast_category
+  + close_date
+excluded:
+  - contact_email
+  - notes
+  - private_attachment</pre>
+              <p class="subtle">All field names and connector values are synthetic examples.</p>
+            </div>
+          </section>
+        </div>
+
+        <aside class="grid">
+          <section class="card">
+            <div class="card-header"><h2>Decision</h2><span class="pill warning">18h waiting</span></div>
+            <div class="card-body stack">
+              <div class="risk-box"><strong>Review note</strong><p class="subtle">Confirm that commercial planning is an approved purpose and set a 42-day attestation reminder.</p></div>
+              <label class="form-group" for="comment"><span>Decision comment</span><textarea class="field" id="comment" rows="5" placeholder="Add rationale visible in the demo audit trail…"></textarea></label>
+              <button class="btn success" data-decision="approve">Approve request</button>
+              <button class="btn danger" data-decision="changes">Request changes</button>
+              <button class="btn" data-toast="Demo review assigned to Risk team; no notification sent.">Delegate review</button>
+              <p class="subtle" style="margin:0">Decision buttons do not create approvals or modify production configuration.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h2>Review routing</h2></div>
+            <div class="card-body timeline">
+              <div class="timeline-item"><span class="timeline-dot"></span><div><strong>Business owner verified</strong><p>Taylor Patel · 18h ago · Demo</p></div></div>
+              <div class="timeline-item"><span class="timeline-dot"></span><div><strong>Data steward verified</strong><p>Robin Ellis · 12h ago · Demo</p></div></div>
+              <div class="timeline-item"><span class="timeline-dot" style="background:#f79009"></span><div><strong>Risk reviewer pending</strong><p>Assigned to you · Current · Demo</p></div></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h2>Safeguards</h2></div>
+            <div class="card-body stack"><div class="row between"><span>Automatic rollback</span><span class="pill success">Enabled</span></div><div class="row between"><span>Audit logging</span><span class="pill success">Enabled</span></div><div class="row between"><span>Usage monitoring</span><span class="pill success">Enabled</span></div><div class="row between"><span>Canary scope</span><strong>10 users</strong></div></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

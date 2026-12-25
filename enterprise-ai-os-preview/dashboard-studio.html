@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Studio · Enterprise AI OS</title><link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="brand" href="index.html"><span class="brand-mark">✦</span> Enterprise AI OS</a>
+    <nav class="nav-section"><div class="nav-label">Operate</div><a class="nav-link" href="command-center.html"><span class="nav-icon">◫</span>Command Center</a><a class="nav-link" href="connector-hub.html"><span class="nav-icon">⌘</span>Connector Hub</a><a class="nav-link active" href="dashboard-studio.html"><span class="nav-icon">▥</span>Dashboard Studio</a><a class="nav-link" href="approval-detail.html"><span class="nav-icon">✓</span>Approvals <span class="pill warning">4</span></a><div class="nav-label" style="margin-top:16px">Prototype</div><a class="nav-link" href="index.html"><span class="nav-icon">←</span>Suite index</a></nav>
+    <div class="sidebar-foot">Workspace<br><strong style="color:#fff">Executive Operations</strong><br>Draft uses demo data.</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="crumbs">Analyze / <strong>Dashboard Studio</strong></div><div class="top-actions"><span class="sim-badge">SIMULATION</span><span class="avatar" aria-label="Demo user Alex Morgan">AM</span></div></header>
+    <main class="main">
+      <section class="page-heading"><div><h1>Dashboard Studio</h1><p>Compose governed views from reusable AI operations metrics.</p></div><div class="button-row"><button class="btn" data-reset>Reset demo</button><button class="btn" data-toast="Demo draft saved locally for this review.">Save draft</button><button class="btn primary" data-toast="Publish simulation passed policy checks. Dashboard is not actually published.">Publish dashboard</button></div></section>
+      <div class="demo-note"><strong>DEMO DATA</strong><span>The canvas and semantic catalog are synthetic. Editing widgets and “publishing” never persists beyond this local page and do not modify any dashboard.</span></div>
+
+      <section class="studio">
+        <aside class="card">
+          <div class="card-header"><h2>Widget catalog</h2></div>
+          <div class="card-body widget-list stack">
+            <label class="search"><span aria-hidden="true">⌕</span><input type="search" style="min-width:0;width:100%" placeholder="Search widgets" aria-label="Search widgets"></label>
+            <div class="subtle">KEY METRICS</div>
+            <button class="palette-item" data-add-widget>+ KPI card</button><button class="palette-item" data-add-widget>+ Status indicator</button>
+            <div class="subtle" style="margin-top:10px">CHARTS</div>
+            <button class="palette-item" data-add-widget>+ Trend chart</button><button class="palette-item" data-add-widget>+ Distribution</button><button class="palette-item" data-add-widget>+ Cost breakdown</button>
+            <div class="subtle" style="margin-top:10px">DETAIL</div>
+            <button class="palette-item" data-add-widget>+ Data table</button><button class="palette-item" data-add-widget>+ Approval queue</button>
+            <div class="divider"></div><span class="subtle">Drag is simulated; activating catalog buttons demonstrates add feedback.</span>
+          </div>
+        </aside>
+
+        <section class="canvas" aria-label="Dashboard editing canvas">
+          <div class="row between" style="margin-bottom:15px"><div><strong>Executive AI Operations</strong><div class="subtle">Draft · modified in simulation</div></div><select class="select" aria-label="Canvas viewport"><option>Desktop preview</option><option>Tablet preview</option></select></div>
+          <div class="canvas-grid">
+            <article class="widget" data-widget="AI portfolio value" role="option" aria-selected="false">
+              <h3>AI portfolio value</h3><div class="metric-value" style="font-size:25px">$4.8M</div><span class="metric-trend">+18.2% realized value</span>
+            </article>
+            <article class="widget" data-widget="Operational assets" role="option" aria-selected="false">
+              <h3>Operational assets</h3><div class="metric-value" style="font-size:25px">42</div><span class="pill success">95% healthy</span>
+            </article>
+            <article class="widget wide selected" data-widget="AI run volume &amp; quality" role="option" aria-selected="true">
+              <div class="row between"><h3>AI run volume &amp; quality</h3><span class="pill blue">Last 7 days</span></div>
+              <div class="chart" style="height:150px"><div class="bar" style="height:55%"><strong>M</strong></div><div class="bar" style="height:72%"><strong>T</strong></div><div class="bar" style="height:64%"><strong>W</strong></div><div class="bar" style="height:82%"><strong>T</strong></div><div class="bar accent" style="height:93%"><strong>F</strong></div><div class="bar" style="height:71%"><strong>S</strong></div><div class="bar" style="height:78%"><strong>S</strong></div></div>
+              <div class="legend"><span>Successful runs</span></div>
+            </article>
+            <article class="widget wide" data-widget="Policy and approval queue" role="option" aria-selected="false">
+              <h3>Policy and approval queue</h3><div class="table-wrap"><table class="table"><thead><tr><th>Asset</th><th>Decision</th><th>Risk</th></tr></thead><tbody><tr><td>Revenue Assistant</td><td>Access scope</td><td><span class="pill warning">Medium</span></td></tr><tr><td>Pricing Copilot</td><td>Prompt policy</td><td><span class="pill danger">High</span></td></tr></tbody></table></div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="card property-panel">
+          <div class="card-header"><h2>Properties</h2><span class="pill blue">Edit</span></div>
+          <div class="card-body">
+            <div class="subtle">SELECTED WIDGET</div><strong id="selected-widget">AI run volume &amp; quality</strong>
+            <div class="divider"></div>
+            <div class="form-group"><label for="widget-title">Title</label><input class="field" id="widget-title" value="AI run volume &amp; quality"></div>
+            <div class="form-group"><label for="metric">Metric</label><select class="select" id="metric"><option>Successful runs</option><option>Latency</option><option>Token utilization</option></select></div>
+            <div class="form-group"><label for="period">Period</label><select class="select" id="period"><option>Last 7 days</option><option>Last 30 days</option><option>Quarter to date</option></select></div>
+            <div class="form-group"><label for="compare">Compare with</label><select class="select" id="compare"><option>Previous period</option><option>Same period last year</option><option>No comparison</option></select></div>
+            <div class="row between"><span>Show legend</span><input type="checkbox" checked aria-label="Show widget legend"></div>
+            <div class="divider"></div>
+            <button class="btn primary" style="width:100%" data-toast="Demo widget properties applied.">Apply properties</button>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
