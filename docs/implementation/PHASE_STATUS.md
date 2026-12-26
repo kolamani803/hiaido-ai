@@ -27,7 +27,7 @@ workflow, production deployment, or real integration is implemented.
 |---|---|---|---|---|
 | Architecture owner | TBD | Pending | – | Durable named approval required |
 | Security owner | TBD; Copilot delivery controls applied | Pending independent review | – | M1 remains simulation-only |
-| Product owner | @kolamani803 | Approved | 2026-12-25 | User instruction: "Proceed" |
+| Product owner | @kolamani803 | Approved | 2026-12-26 | Product/Gate 1 approval recorded from user confirmation; reversible, simulation-only M1 work authorized |
 | Engineering owner | Copilot delivery agent | Accepted | 2026-12-25 | Phase 0 scaffold and baseline |
 
 The delivery sponsor authorized reversible M1 foundation work, but this is not a

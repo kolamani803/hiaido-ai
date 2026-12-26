@@ -50,3 +50,10 @@ Evidence is captured in `docs/release/ACCEPTANCE_EVIDENCE.md` and two release
 screenshots. Formal Gate 1 remains open; source hashes, named architecture/security
 approval, full accessibility/state coverage, rollback rehearsal, and immutable
 release artifacts are still required.
+
+## 2026-12-26 — Product Gate 1 sign-off recorded
+
+Product owner @kolamani803 approved the conditional Product/Gate 1 scope. This
+authorization permits continuation of the reversible, simulation-only M1 work.
+Named Architecture and Security approvals remain required and are not implied by
+this product decision.
