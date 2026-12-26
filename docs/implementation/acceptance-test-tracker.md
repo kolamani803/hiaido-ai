@@ -82,6 +82,7 @@ stable when detailed test procedures are implemented.
 | AT-17-34 | Selector injection | Provider, URL, model, connector, target and credential fields from clients/models are rejected or treated as untrusted hints | M1 | Defined / Not executed |
 | AT-17-35 | Per-target authentication | Each selected target persists its own safe credential reference and monotonic auth revision; references are not returned | M1/post-M1 | Passed locally for simulation scope |
 | AT-17-36 | Fan-out limits | Discovery rejects duplicate target keys and more than 100 targets; execution concurrency remains deferred | Post-M1 | Partially passed locally |
+| AT-OPS-03 | Resilience and recovery rehearsal | Outbox and audit commit atomically; bounded retry/dead letter, request limits, latency and synthetic backup/restore pass | M5 | Passed locally |
 
 ## Test ownership and evidence
 

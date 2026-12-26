@@ -154,6 +154,20 @@ authorization.
 | Review | Code review found six issues; all were fixed and follow-up found no significant issues |
 | Locked suite | Passed locally: 56 Python tests (18 PostgreSQL), 5 Node tests, corpus runner, Ruff, strict mypy, Bandit and `pip-audit` |
 
+### Post-M4 M5 operational resilience evidence
+
+| Check | Result |
+|---|---|
+| Audit/outbox atomicity | Passed: forced rollback leaves neither audit nor outbox row |
+| Retry/dead letter | Passed: injected failure increments attempts and reaches dead letter at configured max |
+| Tenant isolation | Passed: other tenant cannot observe the demo outbox row |
+| Request protection | Passed: payload above 64 KB returns 413; concurrency saturation returns 503 with `Retry-After` |
+| Performance | Passed: 100 concurrent readiness calls at 16-request capacity remain below 1000 ms local p95 |
+| Migration recovery | Passed: 0010 downgrade and upgrade round-trip |
+| Backup/restore | Passed: custom dump restored to temporary PostgreSQL database and `audit_outbox` verified |
+| Locked suite | Passed locally: 64 Python tests (20 PostgreSQL), 5 Node tests, Ruff, strict mypy, Bandit and `pip-audit` |
+| Security review | Three medium findings fixed; follow-up found no significant issues including slow-upload capacity enforcement |
+
 ## Rollback and post-release fields (future)
 
 Record migration compatibility, rollback-safe/forward-only decision, prior version,

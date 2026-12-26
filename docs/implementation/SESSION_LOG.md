@@ -92,3 +92,16 @@ prototypes, a CycloneDX SBOM generator, a hash-linked release manifest, and a
 CI critical/high Trivy image gate. Browser evidence covers ready/empty/denied
 states. Production quality thresholds, named sign-offs, immutable CI artifacts
 and rollback rehearsal remain open.
+
+## 2026-12-26 — M5 operational resilience implemented
+
+Added tenant-scoped durable audit outbox rows in the same transaction, bounded
+simulation dispatch and retry/dead-letter state, 64 KB request and 16-request
+concurrency limits, a 100-request local p95 budget, migration round-trip recovery,
+and a PostgreSQL backup/restore rehearsal. A broker, distributed worker leases,
+production autoscaling, RTO/RPO promises and live-provider retries remain outside
+scope.
+
+The independent M5 review identified chunked payload bypass, client-controlled
+failure injection, restore-name collision, and slow-upload capacity bypass. All
+four issues were fixed and the final follow-up reported no significant issues.

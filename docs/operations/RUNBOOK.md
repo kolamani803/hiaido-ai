@@ -1,15 +1,15 @@
 # Operations runbook skeleton
 
-Status: non-operational placeholder. No service, environment, host, alert, or on-call
-system exists.
+Status: local simulation operations are executable. No production host, SLO, alert
+route, or on-call ownership is established.
 
 ## Service inventory
 
 | Component | Owner | Environment / endpoint | SLO / dependency | Runbook status |
 |---|---|---|---|---|
-| API | TBD | Not deployed | TBD | TBD |
-| Worker | TBD | Not deployed | TBD | TBD |
-| PostgreSQL | TBD | Not selected | TBD | TBD |
+| API | Copilot delivery | Local/Render preview | Request/readiness p95 budget | Local rehearsal |
+| Outbox dispatcher | Embedded API | Local simulation | 50-row dispatch ceiling, max 3 attempts | Local rehearsal |
+| PostgreSQL | Local Docker | PostgreSQL 16.9 | Backup/restore rehearsal | Local rehearsal |
 | Provider adapters | TBD | None approved | TBD | TBD |
 | Observability | TBD | Not selected | TBD | TBD |
 
@@ -31,6 +31,14 @@ write failures. Do not place tenant payloads, prompt content, tokens, or databas
 connection strings in alerts.
 
 Alert rules and thresholds are TBD until SLO/load baselines are approved.
+
+Implemented local controls:
+
+- 64 KB request payload ceiling.
+- 16 concurrent API requests with a one-second queue acquisition budget.
+- 50-row outbox dispatch ceiling and max three delivery attempts.
+- Tenant-scoped outbox rows created in the audit transaction.
+- `POST /api/v1/outbox/dispatch` simulates one bounded delivery batch.
 
 ## Incident playbooks
 
@@ -59,8 +67,10 @@ live write/credential/notification occurred, and require AT-SEC-05 before recove
 
 ### Database migration/recovery
 
-No commands are provided because migration tooling and hosting are unselected. Run
-only approved, rehearsed procedures with transaction and backup context.
+For the local lite profile, `make backup-rehearse` takes a custom PostgreSQL dump,
+restores it into a temporary database, verifies the outbox relation, and removes
+the temporary database. Run only against synthetic local data. Production backup,
+retention, encryption, restore-region and approval procedures remain unselected.
 
 ## Recovery targets
 

@@ -1,10 +1,11 @@
+import asyncio
 import logging
 import time
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any, cast
 
 import jwt
 from enterprise_ai_ops_security.identity import RequestIdentity, Role
@@ -18,8 +19,9 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 from starlette.staticfiles import StaticFiles
+from starlette.types import Message
 
 from enterprise_ai_ops.agents.routes import router as agent_router
 from enterprise_ai_ops.api.auth import TokenVerifier, create_token_verifier
@@ -41,6 +43,7 @@ from enterprise_ai_ops.graph.adapters import (
 )
 from enterprise_ai_ops.graph.routes import router as graph_router
 from enterprise_ai_ops.investigations.routes import router as investigation_router
+from enterprise_ai_ops.resilience.routes import router as resilience_router
 from enterprise_ai_ops.workflows.adapters import (
     SimulationRemediationAdapter,
     synthetic_remediation_adapter_registry,
@@ -49,6 +52,9 @@ from enterprise_ai_ops.workflows.routes import router as workflow_router
 
 ReadyCheck = Callable[[], Awaitable[None]]
 logger = logging.getLogger(__name__)
+MAX_REQUEST_BYTES = 64 * 1024
+MAX_CONCURRENT_REQUESTS = 16
+REQUEST_QUEUE_TIMEOUT_SECONDS = 1.0
 
 
 class MembershipResponse(BaseModel):
@@ -101,6 +107,7 @@ def create_app(
     remediation_adapters: Mapping[str, SimulationRemediationAdapter] | None = None,
 ) -> FastAPI:
     configured = settings or get_settings()
+    request_slots = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
     engine: AsyncEngine | None = None
     session_factory: async_sessionmaker[AsyncSession] | None = None
 
@@ -147,6 +154,7 @@ def create_app(
     app.include_router(dashboard_router)
     app.include_router(investigation_router)
     app.include_router(workflow_router)
+    app.include_router(resilience_router)
 
     @app.middleware("http")
     async def request_context(
@@ -159,7 +167,66 @@ def create_app(
             method=request.method,
             path=request.url.path,
         )
-        response = await call_next(request)
+        try:
+            await asyncio.wait_for(
+                request_slots.acquire(),
+                timeout=REQUEST_QUEUE_TIMEOUT_SECONDS,
+            )
+        except TimeoutError:
+            return JSONResponse(
+                {
+                    "type": "urn:enterprise-ai-ops:error:service_unavailable",
+                    "title": "Request capacity exhausted",
+                    "status": 503,
+                    "detail": "Request concurrency limit has been reached; retry later.",
+                    "code": "service_unavailable",
+                    "correlationId": correlation_id,
+                },
+                status_code=503,
+                headers={"X-Correlation-Id": correlation_id, "Retry-After": "1"},
+            )
+        try:
+            content_length = request.headers.get("content-length")
+            try:
+                declared_bytes = int(content_length) if content_length is not None else 0
+            except ValueError:
+                declared_bytes = MAX_REQUEST_BYTES + 1
+            if declared_bytes > MAX_REQUEST_BYTES:
+                return _too_large_response(correlation_id)
+            receive = request.receive
+            chunks: list[bytes] = []
+            request_bytes = 0
+            while True:
+                message = await receive()
+                if message["type"] == "http.request":
+                    chunk = message.get("body", b"")
+                    if not isinstance(chunk, bytes):
+                        chunk = b""
+                    request_bytes += len(chunk)
+                    if request_bytes > MAX_REQUEST_BYTES:
+                        return _too_large_response(correlation_id)
+                    chunks.append(chunk)
+                    if not message.get("more_body", False):
+                        break
+                elif message["type"] == "http.disconnect":
+                    return _too_large_response(correlation_id)
+            replayed = False
+
+            async def limited_receive() -> Message:
+                nonlocal replayed
+                if not replayed:
+                    replayed = True
+                    return {
+                        "type": "http.request",
+                        "body": b"".join(chunks),
+                        "more_body": False,
+                    }
+                return {"type": "http.disconnect"}
+
+            cast(Any, request)._receive = limited_receive
+            response = await call_next(request)
+        finally:
+            request_slots.release()
         response.headers["X-Correlation-Id"] = correlation_id
         return response
 
@@ -247,6 +314,21 @@ def create_app(
         return StatusResponse(status="ready")
 
     return app
+
+
+def _too_large_response(correlation_id: str) -> JSONResponse:
+    return JSONResponse(
+        {
+            "type": "urn:enterprise-ai-ops:error:request_too_large",
+            "title": "Request too large",
+            "status": 413,
+            "detail": f"Request payload exceeds {MAX_REQUEST_BYTES} bytes.",
+            "code": "request_too_large",
+            "correlationId": correlation_id,
+        },
+        status_code=413,
+        headers={"X-Correlation-Id": correlation_id},
+    )
 
 
 app = create_app()

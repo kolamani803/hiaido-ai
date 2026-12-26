@@ -39,11 +39,12 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | POLICY-01 | Fail-closed deterministic policy at every sensitive boundary | M1 | JWT/RBAC/capability write-disable tests | Policy | Partial |
 | UX-01 | Operations overview and Command Center journey | M1 | browser journey + screenshots | UX | Implemented M1 |
 | UX-02 | WCAG 2.2 AA, loading/error/empty/denied states | M1 onward | state journey + accessibility contracts | UX | Partial: M4 contracts/browser states |
-| NFR-01 | M1 API p95, discovery, dashboard and stream targets | M1 | performance evidence | SRE | Unverified |
-| NFR-02 | Recovery without lost durable workflow state | M1/8 | restart recovery integration test | Platform | Implemented M1 |
+| NFR-01 | M1 API p95, discovery, dashboard and stream targets | M1/M5 | bounded concurrency + 100-request readiness budget | SRE | Partial: local readiness p95 |
+| NFR-02 | Recovery without lost durable workflow state | M1/8 | restart, outbox atomicity, backup/restore | Platform | Implemented local rehearsal |
 | SEC-01 | SSRF, egress, output limits, injection and secret controls | 2/8 | security suite | Security | Planned |
 | RELEASE-01 | SBOM, scans, migration, rollback and deployment evidence | 8 | generated release evidence + CI scan | Release | Partial: SBOM/image gate; rollback pending |
 | QUALITY-01 | Deterministic evaluation corpus and regression threshold | M4 | versioned corpus hash + runner | QA | Implemented post-M3 |
+| RELIABILITY-01 | Durable audit/outbox, bounded retry, request concurrency and payload controls | M5 | outbox/retry/load/recovery tests | Platform | Implemented post-M4 |
 | LIC-01 | Apache 2.0 notices, third-party and model terms review | 9 | legal review | Legal | Human gate |
 | OPENAPI-01 | Build unseen OpenAPI connector; writes disabled | Post-M1 | API builder test | Integration | Frozen |
 | POST-01 | Evidence-linked postmortem and approved communications | Post-M1 | postmortem test | Agent | Frozen |

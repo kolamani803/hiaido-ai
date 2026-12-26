@@ -7,6 +7,8 @@ from uuid import UUID, uuid4
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from enterprise_ai_ops.resilience.repository import publish_payload
+
 
 @dataclass(frozen=True, slots=True)
 class AuditAppend:
@@ -94,6 +96,35 @@ class AuditWriter:
                 },
             )
         ).one()
+        payload = publish_payload(
+            action=action,
+            audit_event_id=UUID(str(row.id)),
+            event_hash=str(row.event_hash),
+            metadata=safe_metadata,
+        )
+        await self._session.execute(
+            text(
+                """
+                INSERT INTO audit_outbox (
+                    id, tenant_id, audit_event_id, aggregate_type, aggregate_id,
+                    event_type, payload, available_at
+                )
+                VALUES (
+                    :id, :tenant_id, :audit_event_id, :aggregate_type, :aggregate_id,
+                    :event_type, CAST(:payload AS jsonb), CURRENT_TIMESTAMP
+                )
+                """
+            ),
+            {
+                "id": uuid4(),
+                "tenant_id": tenant_id,
+                "audit_event_id": UUID(str(row.id)),
+                "aggregate_type": resource_type,
+                "aggregate_id": resource_id,
+                "event_type": action,
+                "payload": json.dumps(payload, sort_keys=True, separators=(",", ":")),
+            },
+        )
         return AuditAppend(
             id=UUID(str(row.id)),
             tenant_id=UUID(str(row.tenant_id)),

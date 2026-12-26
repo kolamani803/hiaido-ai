@@ -1,4 +1,4 @@
-.PHONY: dev down api migrate bootstrap-db seed-db seed-demo seed-m1 demo-token approver-token test test-isolation lint typecheck security quality release-evidence prototype
+.PHONY: dev down api migrate bootstrap-db seed-db seed-demo seed-m1 demo-token approver-token test test-isolation lint typecheck security quality release-evidence backup-rehearse prototype
 
 dev:
 	@test -f .env || cp .env.example .env
@@ -48,6 +48,9 @@ quality:
 release-evidence:
 	uv run python scripts/generate_sbom.py --output docs/release/sbom.cdx.json
 	uv run python scripts/generate_release_evidence.py --output docs/release/release-manifest.json
+
+backup-rehearse:
+	sh scripts/rehearse_backup_restore.sh
 
 lint:
 	uvx ruff check .
