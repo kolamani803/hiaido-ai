@@ -83,3 +83,12 @@ checks, approver suspension, and forced-RLS records for all A2A state. PostgreSQ
 tests prove exact target/capability binding, cross-tenant concealment, auth drift
 invalidation and immediate suspension. External A2A transport and live remote
 agents remain explicitly out of scope.
+
+## 2026-12-26 — M4 quality and release hardening implemented
+
+Added a seven-case deterministic A2A corpus with a bound SHA-256, explicit UI
+loading/ready/empty/denied/error states, accessibility contracts for five
+prototypes, a CycloneDX SBOM generator, a hash-linked release manifest, and a
+CI critical/high Trivy image gate. Browser evidence covers ready/empty/denied
+states. Production quality thresholds, named sign-offs, immutable CI artifacts
+and rollback rehearsal remain open.

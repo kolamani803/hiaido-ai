@@ -1,6 +1,7 @@
 # Evaluation results
 
-Status: methodology/result skeleton. No corpus, model, threshold, or run exists.
+Status: deterministic M4 A2A corpus executes locally. Model/provider, latency and
+production-quality evaluations remain open.
 
 ## Evaluation register
 
@@ -13,6 +14,23 @@ Status: methodology/result skeleton. No corpus, model, threshold, or run exists.
 | Q-EVAL-05 | Tenant-isolation behavior through full workflow | Synthetic only | N/A/TBD | Zero cross-tenant observations | Not run |
 | Q-EVAL-06 | Reliability, latency, retry and cost | TBD load profile | TBD | TBD from DP-007 | Not run |
 | Q-EVAL-07 | Audit/evidence completeness and redaction | Synthetic secrets/data | N/A/TBD | 100% required events; zero prohibited fields | Not run |
+
+## M4 deterministic A2A corpus
+
+| Field | Value |
+|---|---|
+| Corpus | `quality/m4-a2a-corpus-v1.json` |
+| SHA-256 | `22a4b706b90f0a1a7772ebb49a5342cf00ea3adcacd5d8abb268ff877aed5a18` |
+| Cases | 7 |
+| Passed | 7 |
+| Failed | 0 |
+| Simulation only | Yes |
+| Threshold | Zero failures |
+| Runner | `make quality` |
+
+The corpus covers exact binding, capability/target mismatch, target-auth drift,
+definition drift, suspension, cross-tenant routing and failed evaluation. It is a
+deterministic policy regression corpus, not model-quality evidence.
 
 ## Method rules
 
@@ -30,6 +48,7 @@ Status: methodology/result skeleton. No corpus, model, threshold, or run exists.
 
 ## Interpretation
 
-All rows remain “Not run.” The zero-side-effect/provenance targets are design
-acceptance constraints, not measured performance. General-purpose accuracy, safety,
-and latency targets remain open in DP-007 and DP-011.
+The remaining model/provider, latency, cost and production quality rows remain
+“Not run.” Zero-side-effect/provenance targets are design acceptance constraints,
+not measured performance. The M4 deterministic A2A row is measured against the
+versioned synthetic corpus above.

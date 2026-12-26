@@ -167,6 +167,15 @@ button, a, input, select, [tabindex] { outline-offset: 3px; }
 .prototype-link .open { color: var(--primary); margin-top: auto; font-weight: 700; }
 .kbd { border: 1px solid #d0d5dd; border-bottom-width: 2px; padding: 1px 5px; border-radius: 4px; font-size: 11px; background: #fff; }
 .status-banner { padding: 15px 18px; border-radius: 10px; background: var(--success-soft); color: var(--success); border: 1px solid #abefc6; }
+[data-state="loading"] { opacity: .75; }
+[data-state="empty"] { color: var(--muted); }
+[data-state="error"], [data-state="denied"] { color: var(--danger); }
+.code[data-state="ready"] { color: #d1e0ff; }
+.status-banner[data-state="error"], .status-banner[data-state="denied"] {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: #fecdca;
+}
 
 @media (max-width: 1120px) {
   .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }

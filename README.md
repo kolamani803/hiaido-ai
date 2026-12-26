@@ -12,6 +12,8 @@ Render-ready public preview, not a production release.
   remediation.
 - Current M2: multi-target onboarding, exact target disambiguation, per-target
   authentication revisions, discovery fan-out limits, and fail-closed approvals.
+- Current M4: deterministic quality corpus, explicit UI states, accessibility
+  contracts, CycloneDX SBOM, release hashes, and CI image scanning.
 - Live connectors and real credentials remain blocked.
 - Public preview uses a dedicated synthetic tenant and short-lived demo identities.
 

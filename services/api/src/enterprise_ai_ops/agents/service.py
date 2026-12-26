@@ -23,6 +23,7 @@ from enterprise_ai_ops.agents.contracts import (
     AgentSuspendRequest,
 )
 from enterprise_ai_ops.agents.execution import CapabilityExecutor
+from enterprise_ai_ops.agents.policy import A2ADelegationFacts, allows_a2a_delegation
 from enterprise_ai_ops.agents.repository import AgentRepository
 from enterprise_ai_ops.connectors.contracts import JsonObject, Operation, VerificationStatus
 
@@ -269,7 +270,8 @@ class AgentService:
         if card is None:
             raise AgentNotFoundError("agent card was not found")
         now = self._clock()
-        if card.status != "active" or card.expires_at <= now:
+        unexpired = card.expires_at > now
+        if card.status != "active" or not unexpired:
             raise AgentPolicyError("agent card is unavailable or expired")
         evaluation = await self._repository.passing_evaluation_for_card(card.id)
         if evaluation is None:
@@ -277,6 +279,50 @@ class AgentService:
         agent = await self._repository.get_active(card.agent_id)
         if agent is None or agent.definition_id != card.definition_id:
             raise AgentPolicyError("agent definition changed or the agent was suspended")
+        current = await self._repository.list_current_capabilities([request.capability_id])
+        capability = next(
+            (item for item in current if item.id == request.capability_id),
+            None,
+        )
+        target_current = (
+            capability is not None
+            and capability.resolved_target_id == request.target_id
+            and capability.resolved_target_auth_revision is not None
+            and capability.resolved_target_auth_revision > 0
+        )
+        capability_in_scope = request.capability_id in agent.definition.capability_ids
+        target_in_scope = request.target_id in agent.definition.scope.target_ids
+        stored_capability = next(
+            (
+                item
+                for values in agent.definition.capabilities_by_domain.values()
+                for item in values
+                if item.id == request.capability_id
+            ),
+            None,
+        )
+        capability_target_match = (
+            stored_capability is not None
+            and stored_capability.target_id == request.target_id
+            and capability is not None
+            and stored_capability.target_auth_revision == capability.resolved_target_auth_revision
+        )
+        facts = A2ADelegationFacts(
+            card_active=card.status == "active",
+            evaluation_passed=evaluation.passed,
+            definition_current=agent.definition_id == card.definition_id,
+            target_current=target_current,
+            same_tenant=card.tenant_id == agent.tenant_id,
+            agent_active=agent.active,
+            simulation_only=agent.definition.scope.simulation,
+            read_only=agent.definition.read_only,
+            capability_in_scope=capability_in_scope,
+            target_in_scope=target_in_scope,
+            capability_target_match=capability_target_match,
+            unexpired=unexpired,
+        )
+        if not allows_a2a_delegation(facts):
+            raise AgentPolicyError("delegation policy denied the requested scope or drift")
         self._validate_delegation_request(agent, request)
         result = await self.execute(
             agent.id,

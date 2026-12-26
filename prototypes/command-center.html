@@ -40,13 +40,13 @@
               <label class="form-group" for="m1-tenant"><span>Tenant ID</span><input class="field" id="m1-tenant" data-m1-tenant value="c68f110a-94da-5bef-a0a4-93640e1820ff" required></label>
             </div>
             <div class="grid two">
-              <label class="form-group" for="m1-connector"><span>Connector</span><select class="field" id="m1-connector" data-m1-connector disabled required><option value="">Load demo identity first</option></select></label>
-              <label class="form-group" for="m1-target"><span>Execution target</span><select class="field" id="m1-target" data-m1-target disabled required><option value="">Select connector first</option></select></label>
+              <label class="form-group" for="m1-connector"><span>Connector</span><select class="field" id="m1-connector" data-m1-connector disabled><option value="">Load demo identity first</option></select></label>
+              <label class="form-group" for="m1-target"><span>Execution target</span><select class="field" id="m1-target" data-m1-target disabled><option value="">Select connector first</option></select></label>
             </div>
             <label class="form-group" for="m1-query"><span>Investigation question</span><input class="field" id="m1-query" data-m1-query value="Investigate why commerce is slow at high CPU" required></label>
-            <div class="button-row"><button class="btn" type="button" data-m1-load-requester>Load public demo identity</button><button class="btn primary" type="submit">Run governed investigation</button><span class="subtle" data-m1-session-status>Waiting for authenticated simulation request</span></div>
+            <div class="button-row"><button class="btn" type="button" data-m1-load-requester>Load public demo identity</button><button class="btn primary" type="submit">Run governed investigation</button><span class="subtle" data-m1-session-status role="status" aria-live="polite" aria-busy="false" data-state="empty">Waiting for authenticated simulation request</span></div>
           </form>
-          <div data-m1-investigation-output class="stack" hidden aria-live="polite"></div>
+          <div data-m1-investigation-output class="stack" hidden role="region" aria-label="Investigation result" aria-live="polite"></div>
         </div>
       </section>
 

@@ -46,9 +46,30 @@ jobs:
       - run: make seed-db
       - run: make test
       - run: make test-isolation
+      - run: make quality
       - run: node --test tests/frontend/*.test.mjs
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: make typecheck
       - run: uv run bandit -r services packages -q
       - run: uv run pip-audit --local
+      - run: docker build -t enterprise-ai-os:ci .
+      - name: Scan preview image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: enterprise-ai-os:ci
+          format: json
+          output: trivy-image.json
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: 1
+      - if: ${{ always() }}
+        run: make release-evidence
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: m4-release-evidence
+          path: |
+            docs/release/sbom.cdx.json
+            docs/release/release-manifest.json
+            trivy-image.json

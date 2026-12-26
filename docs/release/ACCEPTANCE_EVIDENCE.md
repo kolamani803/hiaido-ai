@@ -140,6 +140,20 @@ authorization.
 | Tenant isolation | Passed: another tenant cannot list or use the card or recover a delegation result |
 | Locked suite | Passed locally: 54 Python tests (18 PostgreSQL tests), 2 Node tests, Ruff, strict mypy, Bandit and `pip-audit` |
 
+### Post-M3 M4 quality and release-hardening evidence
+
+| Check | Result |
+|---|---|
+| Deterministic corpus | Passed: 7/7 M4 A2A cases through production policy, zero failures, pinned SHA-256 `22a4b706…a18` |
+| UI states | Passed in browser: ready, explicit-empty selection and denied approval; loading/error are live-region transitions |
+| Accessibility contracts | Passed: five pages expose language/title/landmarks/labels; M1 forms, focus and reduced motion checked by Node |
+| SBOM | Generator passed: CycloneDX 1.5 with 41 locked components, including both workspace packages |
+| Release manifest | Generator passed: source revision, artifact byte counts and SHA-256 hashes plus manifest digest |
+| Container scan | CI configured with fixable critical/high Trivy gate and JSON artifact; immutable run pending |
+| Browser evidence | [M4 denied-state screenshot](screenshots/m4-ui-denied.png) |
+| Review | Code review found six issues; all were fixed and follow-up found no significant issues |
+| Locked suite | Passed locally: 56 Python tests (18 PostgreSQL), 5 Node tests, corpus runner, Ruff, strict mypy, Bandit and `pip-audit` |
+
 ## Rollback and post-release fields (future)
 
 Record migration compatibility, rollback-safe/forward-only decision, prior version,

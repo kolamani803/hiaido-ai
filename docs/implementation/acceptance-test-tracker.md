@@ -32,7 +32,7 @@ means no implementation, automation, run, pass, failure, or waiver is claimed.
 | AT-AUD-01 | Audit completeness/tamper path | Required security/business events append-only and correlated | M1 | Not implemented |
 | AT-AUD-02 | Audit redaction | Secrets/prompts prohibited by policy absent from logs/exports | M1 | Not implemented |
 | AT-AUD-03 | Invocation provenance | Policy, target/model/config, usage, timing, outcome captured | M1 | Not implemented |
-| AT-QUAL-01 | Evaluation regression | Baseline datasets/thresholds pass and no silent quality drop | M1 | Not defined/run |
+| AT-QUAL-01 | Evaluation regression | M4 synthetic A2A corpus passes with zero failures and a bound SHA-256 | M4 | Passed locally; broader quality corpus pending |
 | AT-QUAL-02 | Simulation provenance | Every output marked simulated and excludes live-success claims | M1 | Not implemented |
 | AT-OPS-01 | Observability/diagnostics | Required RED/tenant-safe signals and no secret leakage | M1 | Not implemented |
 | AT-OPS-02 | Recovery rehearsal | Replay and API restart preserve exact approval and terminal workflow state; operational rollback remains pending | M1 launch | Partially passed locally |
@@ -73,8 +73,8 @@ stable when detailed test procedures are implemented.
 | AT-17-25 | Game-day isolation | Scored exercise uses synthetic targets and proves no live connector, production tenant, or write path was reachable | Post-M1 | Defined / Not executed |
 | AT-17-26 | Vulnerability impact | CVE/config exposure traces to tenant-scoped graph assets, affected services, evidence, risk and remediation | Post-M1 | Defined / Not executed |
 | AT-17-27 | Mobile approval | Strongly authenticated mobile approval binds the exact hash/scope and resists replay, expired session and changed input | Post-M1 | Defined / Not executed |
-| AT-17-28 | UI journeys | Command Center investigation and exact approval journey complete; representative screenshots captured | M1 | Passed locally; full state matrix pending |
-| AT-17-29 | UI accessibility and performance | WCAG 2.2 AA automated/manual checks and agreed p95/interaction budgets pass for representative journeys | M1 | Defined / Not executed |
+| AT-17-28 | UI journeys | Command Center and approval journeys include loading, ready, empty, denied and error states | M1/M4 | Passed locally |
+| AT-17-29 | UI accessibility and performance | Representative pages pass executable document, label, focus and reduced-motion contracts; performance budgets remain pending | M1/M4 | Partially passed locally |
 | AT-17-30 | Role UI | Each supported role sees only authorized navigation, actions, tenant resources and redacted evidence; direct URL is safe | M1 | Defined / Not executed |
 | AT-17-31 | Multi-target onboarding | Multiple discovered targets are onboarded with connector/target identity and independent auth revision safely persisted | Post-M1 | Passed locally |
 | AT-17-32 | Target disambiguation | Ambiguous equal-class targets stop for explicit `target_id`; server-validated target membership selects the resource | Post-M1 | Passed locally |

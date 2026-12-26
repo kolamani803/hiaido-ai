@@ -1,4 +1,4 @@
-.PHONY: dev down api migrate bootstrap-db seed-db seed-demo seed-m1 demo-token approver-token test test-isolation lint typecheck security prototype
+.PHONY: dev down api migrate bootstrap-db seed-db seed-demo seed-m1 demo-token approver-token test test-isolation lint typecheck security quality release-evidence prototype
 
 dev:
 	@test -f .env || cp .env.example .env
@@ -41,6 +41,13 @@ test-isolation:
 		exit 2; \
 	fi
 	uv run pytest -m integration tests/integration -q
+
+quality:
+	uv run python -m enterprise_ai_ops.quality.evaluator quality/m4-a2a-corpus-v1.json
+
+release-evidence:
+	uv run python scripts/generate_sbom.py --output docs/release/sbom.cdx.json
+	uv run python scripts/generate_release_evidence.py --output docs/release/release-manifest.json
 
 lint:
 	uvx ruff check .

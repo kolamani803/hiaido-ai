@@ -124,11 +124,27 @@
 
   async function api(path, options) {
     var response = await fetch(path, options);
-    var body = await response.json();
+    var body = null;
+    try {
+      body = await response.json();
+    } catch (_) {
+      throw new Error("The service returned an unreadable response.");
+    }
     if (!response.ok) {
-      throw new Error(body.detail || body.message || ("Request failed: " + response.status));
+      var error = new Error(body.detail || body.message || ("Request failed: " + response.status));
+      error.status = response.status;
+      error.kind = response.status === 401 || response.status === 403 ? "denied" : "error";
+      throw error;
     }
     return body;
+  }
+
+  function setUiState(root, state, message) {
+    if (!root) return;
+    root.dataset.state = state;
+    root.setAttribute("aria-busy", state === "loading" ? "true" : "false");
+    root.textContent = message;
+    root.hidden = false;
   }
 
   async function loadDemoSession(tokenSelector) {
@@ -146,6 +162,8 @@
   if (investigationForm) {
     var connectorField = document.querySelector("[data-m1-connector]");
     var targetField = document.querySelector("[data-m1-target]");
+    var submitButton = investigationForm.querySelector("button[type=\"submit\"]");
+    var investigationBusy = false;
     var connectorTargets = {};
     connectorField.addEventListener("change", function () {
       targetField.replaceChildren(new Option("Select an execution target", ""));
@@ -162,6 +180,7 @@
     document.querySelector("[data-m1-load-requester]").addEventListener("click", async function () {
       var status = document.querySelector("[data-m1-session-status]");
       try {
+        setUiState(status, "loading", "Loading public demo identity and ready targets…");
         var session = await loadDemoSession("[data-m1-token]");
         var connectors = await api(
           "/api/v1/connectors",
@@ -192,16 +211,17 @@
         connectorField.disabled = Object.keys(connectorTargets).length === 0;
         targetField.replaceChildren(new Option("Select connector first", ""));
         targetField.disabled = true;
-        status.textContent = "Demo requester loaded for " +
+        setUiState(status, "ready", "Demo requester loaded for " +
           Math.floor(session.expires_in_seconds / 60) +
-          " minutes; select connector and target.";
+          " minutes; select connector and target.");
       } catch (error) {
-        status.textContent = error.message;
+        setUiState(status, error.kind || "error", error.message);
         toast(error.message);
       }
     });
     investigationForm.addEventListener("submit", async function (event) {
       event.preventDefault();
+      if (investigationBusy) return;
       var token = document.querySelector("[data-m1-token]").value;
       var tenant = document.querySelector("[data-m1-tenant]").value;
       var query = document.querySelector("[data-m1-query]").value;
@@ -210,10 +230,16 @@
       var status = document.querySelector("[data-m1-session-status]");
       var output = document.querySelector("[data-m1-investigation-output]");
       if (!connectorId || !targetId) {
-        status.textContent = "Select an exact connector and execution target before investigation.";
+        setUiState(
+          status,
+          "empty",
+          "Select an exact connector and execution target before investigation."
+        );
         return;
       }
-      status.textContent = "Resolving seeded connector and governed agent…";
+      investigationBusy = true;
+      submitButton.disabled = true;
+      setUiState(status, "loading", "Resolving seeded connector and governed agent…");
       output.hidden = true;
       try {
         var headers = apiHeaders(token, tenant);
@@ -254,10 +280,13 @@
         output.append(title, summary, approval);
         output.hidden = false;
         sessionStorage.setItem("m1-tenant", tenant);
-        status.textContent = "Investigation complete and approval proposal created.";
+        setUiState(status, "ready", "Investigation complete and approval proposal created.");
       } catch (error) {
-        status.textContent = error.message;
+        setUiState(status, error.kind || "error", error.message);
         toast(error.message);
+      } finally {
+        investigationBusy = false;
+        submitButton.disabled = false;
       }
     });
   }
@@ -276,15 +305,18 @@
 
     document.querySelector("[data-m1-load-approver]").addEventListener("click", async function () {
       try {
+        setUiState(bindingField, "loading", "Loading public demo approver…");
         var session = await loadDemoSession("[data-m1-approver-token]");
+        setUiState(bindingField, "ready", "Demo approver loaded; load an exact approval.");
         toast("Demo approver loaded for " + Math.floor(session.expires_in_seconds / 60) + " minutes.");
       } catch (error) {
-        bindingField.textContent = error.message;
+        setUiState(bindingField, error.kind || "error", error.message);
       }
     });
 
     document.querySelector("[data-m1-load-approval]").addEventListener("click", async function () {
       try {
+        setUiState(bindingField, "loading", "Loading exact approval binding…");
         loadedApproval = await api("/api/v1/approvals/" + encodeURIComponent(idField.value), {
           headers: apiHeaders(tokenField.value, tenantField.value)
         });
@@ -293,10 +325,12 @@
           expires_at: loadedApproval.expires_at,
           binding: loadedApproval.approval
         }, null, 2);
+        bindingField.dataset.state = "ready";
+        bindingField.setAttribute("aria-busy", "false");
         approveButton.disabled = false;
         toast("Exact approval binding loaded.");
       } catch (error) {
-        bindingField.textContent = error.message;
+        setUiState(bindingField, error.kind || "error", error.message);
         approveButton.disabled = true;
       }
     });
@@ -305,6 +339,7 @@
       if (!loadedApproval) return;
       approveButton.disabled = true;
       try {
+        setUiState(resultField, "loading", "Approving and independently verifying simulation…");
         var decided = await api("/api/v1/approvals/" + encodeURIComponent(idField.value) + "/decision", {
           method: "POST",
           headers: apiHeaders(tokenField.value, tenantField.value),
@@ -315,17 +350,15 @@
             approval: loadedApproval.approval
           })
         });
-        resultField.textContent = JSON.stringify({
+        setUiState(resultField, "ready", JSON.stringify({
           status: decided.workflow_run.status,
           verification: decided.workflow_run.verification,
           live_call: false,
           simulated: true
-        }, null, 2);
-        resultField.hidden = false;
+        }, null, 2));
         toast("Simulation approved and independently verified.");
       } catch (error) {
-        resultField.textContent = error.message;
-        resultField.hidden = false;
+        setUiState(resultField, error.kind || "error", error.message);
       }
     });
   }
