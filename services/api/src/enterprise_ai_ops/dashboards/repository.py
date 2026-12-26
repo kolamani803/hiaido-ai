@@ -51,7 +51,8 @@ class PostgresDashboardRepository:
                     capability.*,
                     manifest.version AS manifest_version,
                     connector.simulation AS connector_simulation,
-                    target.id AS resolved_target_id
+                    target.id AS resolved_target_id,
+                    target.auth_revision AS resolved_target_auth_revision
                 FROM capability
                 JOIN connector
                   ON connector.id = capability.connector_id

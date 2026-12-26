@@ -49,7 +49,7 @@ stable when detailed test procedures are implemented.
 | AT-17-01 | Unknown MCP | A previously unseen compatible MCP server is discovered into a useful manifest without vendor-specific frontend or agent code | M1 | Defined / Not executed |
 | AT-17-02 | Drift | Changed/removed/added MCP capabilities produce an immutable, classified drift record and invalidate affected bindings | M1 | Defined / Not executed |
 | AT-17-03 | Agent factory | Approved manifest/policy creates a bounded agent whose identity and capability allowlist cannot exceed the inputs | M1 | Defined / Not executed |
-| AT-17-04 | A2A | Agent cards, delegation, evaluation and suspension fail closed across tenant, scope, target and policy boundaries | Post-M1 | Defined / Not executed |
+| AT-17-04 | A2A | Same-tenant cards, evaluation, delegation and suspension fail closed across scope, target, auth revision and definition drift | Post-M1 | Passed locally |
 | AT-17-05 | AutoDash | Approved manifest/data generates a useful declarative dashboard using registered components and tenant-safe bindings | M1 | Defined / Not executed |
 | AT-17-06 | Graph | Tenant/connector/target-qualified nodes and edges traverse with immutable provenance, confidence and evidence filters | M1 | Defined / Not executed |
 | AT-17-07 | RCA | Investigation separates observed facts, hypotheses, causal confidence and evidence; recommendation is traceable | M1 | Defined / Not executed |

@@ -50,6 +50,7 @@ class AgentCapability(StrictModel):
     output_schema: JsonObject | None
     target_selector: JsonObject
     target_id: UUID | None = None
+    target_auth_revision: int | None = None
 
     def binding_key(self) -> tuple[object, ...]:
         return (
@@ -63,12 +64,14 @@ class AgentCapability(StrictModel):
             self.output_schema,
             self.target_selector,
             self.target_id,
+            self.target_auth_revision,
         )
 
 
 class AgentCapabilityRecord(CapabilityRecord):
     connector_simulation: bool
     resolved_target_id: UUID | None = None
+    resolved_target_auth_revision: int | None = None
 
 
 class AgentDefinition(StrictModel):
@@ -118,3 +121,67 @@ class AgentExecutionResult(StrictModel):
     agent_id: UUID
     definition_id: UUID
     evidence: AgentExecutionEvidence
+
+
+class AgentCardPublishRequest(StrictModel):
+    expires_in_seconds: Annotated[int, Field(ge=60, le=3600)] = 900
+
+
+class AgentCardRecord(StrictModel):
+    id: UUID
+    tenant_id: UUID
+    agent_id: UUID
+    definition_id: UUID
+    definition_version: int
+    card: JsonObject
+    card_hash: str
+    status: str
+    published_by: str
+    published_at: datetime
+    expires_at: datetime
+
+
+class AgentEvaluationRecord(StrictModel):
+    id: UUID
+    tenant_id: UUID
+    agent_id: UUID
+    definition_id: UUID
+    card_id: UUID
+    passed: bool
+    checks: JsonObject
+    threshold: float
+    evaluated_by: str
+    evaluated_at: datetime
+
+
+class AgentDelegationRequest(StrictModel):
+    card_id: UUID
+    capability_id: UUID
+    target_id: UUID
+    input: JsonObject = Field(default_factory=dict)
+    idempotency_key: Annotated[str, Field(min_length=1, max_length=128)]
+    expires_in_seconds: Annotated[int, Field(ge=30, le=900)] = 300
+
+
+class AgentDelegationRecord(StrictModel):
+    id: UUID
+    tenant_id: UUID
+    card_id: UUID
+    agent_id: UUID
+    definition_id: UUID
+    requester_issuer: str
+    requester_subject: str
+    capability_id: UUID
+    target_id: UUID
+    idempotency_key: str
+    status: str
+    request: JsonObject
+    result: JsonObject | None
+    failure: JsonObject | None
+    created_at: datetime
+    expires_at: datetime
+    completed_at: datetime | None
+
+
+class AgentSuspendRequest(StrictModel):
+    reason: Annotated[str, Field(min_length=1, max_length=1000)]

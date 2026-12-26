@@ -454,6 +454,161 @@ class M1WorkflowPostgresTests(unittest.IsolatedAsyncioTestCase):
                     "connector_target_authentication_changed",
                 )
 
+    async def test_a2a_card_evaluation_delegation_and_suspension(self) -> None:
+        app = create_app(self.settings)
+        async with app.router.lifespan_context(app):
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                operator, approver, connector_id, investigation = await self._journey_prefix(client)
+                agent_id = investigation["agent_id"]
+                published = await client.post(
+                    f"/api/v1/agents/{agent_id}/cards",
+                    headers=operator,
+                    json={"expires_in_seconds": 900},
+                )
+                self.assertEqual(published.status_code, 201, published.text)
+                card = published.json()
+                self.assertEqual(card["status"], "draft")
+                self.assertTrue(card["card"]["simulation"])
+                self.assertTrue(card["card"]["read_only"])
+                self.assertNotIn("credential_ref", card["card"])
+
+                evaluated = await client.post(
+                    f"/api/v1/agent-cards/{card['id']}/evaluations",
+                    headers=operator,
+                )
+                self.assertEqual(evaluated.status_code, 201, evaluated.text)
+                self.assertTrue(evaluated.json()["passed"])
+
+                capability = next(
+                    item
+                    for item in card["card"]["capabilities"]
+                    if item["semantic_class"] == "metric.read"
+                )
+                delegation_request = {
+                    "card_id": card["id"],
+                    "capability_id": capability["id"],
+                    "target_id": capability["target_id"],
+                    "input": {"period": "LAST-HOUR"},
+                    "idempotency_key": f"a2a-{card['id']}",
+                    "expires_in_seconds": 300,
+                }
+                delegated = await client.post(
+                    "/api/v1/agent-delegations",
+                    headers=operator,
+                    json=delegation_request,
+                )
+                self.assertEqual(delegated.status_code, 201, delegated.text)
+                self.assertEqual(delegated.json()["status"], "completed")
+                self.assertTrue(delegated.json()["result"]["evidence"]["provenance"]["simulation"])
+                repeated = await client.post(
+                    "/api/v1/agent-delegations",
+                    headers=operator,
+                    json=delegation_request,
+                )
+                self.assertEqual(repeated.status_code, 201, repeated.text)
+                self.assertEqual(repeated.json(), delegated.json())
+
+                wrong_target = next(
+                    target
+                    for target in (
+                        await client.get(
+                            f"/api/v1/connectors/{connector_id}/targets",
+                            headers=operator,
+                        )
+                    ).json()
+                    if target["id"] != capability["target_id"]
+                )
+                denied = await client.post(
+                    "/api/v1/agent-delegations",
+                    headers=operator,
+                    json={
+                        **delegation_request,
+                        "target_id": wrong_target["id"],
+                        "idempotency_key": f"a2a-wrong-{card['id']}",
+                    },
+                )
+                self.assertEqual(denied.status_code, 403, denied.text)
+
+                rotated = await client.post(
+                    (
+                        f"/api/v1/connectors/{connector_id}/targets/"
+                        f"{capability['target_id']}/onboarding"
+                    ),
+                    headers=approver,
+                    json={
+                        "approved": True,
+                        "credential_ref": "secret-manager://simulation/a2a-rotated-target",
+                    },
+                )
+                self.assertEqual(rotated.status_code, 200, rotated.text)
+                stale_card = await client.post(
+                    "/api/v1/agent-delegations",
+                    headers=operator,
+                    json={
+                        **delegation_request,
+                        "idempotency_key": f"a2a-stale-{card['id']}",
+                    },
+                )
+                self.assertEqual(stale_card.status_code, 403, stale_card.text)
+
+                other_cards = await client.get(
+                    "/api/v1/agent-cards",
+                    headers=self._headers("test-operator", TEST_TENANT),
+                )
+                self.assertEqual(other_cards.status_code, 200, other_cards.text)
+                self.assertEqual(other_cards.json(), [])
+
+                suspended = await client.post(
+                    f"/api/v1/agents/{agent_id}/suspend",
+                    headers=approver,
+                    json={"reason": "M3 suspension verification"},
+                )
+                self.assertEqual(suspended.status_code, 200, suspended.text)
+                self.assertFalse(suspended.json()["active"])
+                cards_before_rebuild = await client.get("/api/v1/agent-cards", headers=operator)
+                suspended_card = next(
+                    item for item in cards_before_rebuild.json() if item["id"] == card["id"]
+                )
+                self.assertEqual(suspended_card["status"], "suspended")
+                rebuild = await client.post(
+                    "/api/v1/agents/build",
+                    headers=operator,
+                    json={
+                        "name": suspended.json()["name"],
+                        "capability_ids": [item["id"] for item in card["card"]["capabilities"]],
+                    },
+                )
+                self.assertEqual(rebuild.status_code, 403, rebuild.text)
+                after_suspension = await client.post(
+                    "/api/v1/agent-delegations",
+                    headers=operator,
+                    json={
+                        **delegation_request,
+                        "idempotency_key": f"a2a-suspended-{card['id']}",
+                    },
+                )
+                self.assertEqual(after_suspension.status_code, 403, after_suspension.text)
+                direct = await client.post(
+                    f"/api/v1/agents/{agent_id}/execute",
+                    headers=operator,
+                    json={
+                        "capability_id": capability["id"],
+                        "target_id": capability["target_id"],
+                    },
+                )
+                self.assertEqual(direct.status_code, 404, direct.text)
+
+                hidden = await client.post(
+                    "/api/v1/agent-delegations",
+                    headers=self._headers("test-operator", TEST_TENANT),
+                    json={
+                        **delegation_request,
+                        "idempotency_key": f"a2a-hidden-{card['id']}",
+                    },
+                )
+                self.assertEqual(hidden.status_code, 404, hidden.text)
+
     async def test_durable_approval_and_workflow_survive_api_restart(self) -> None:
         approval_id: UUID
         approval_hash: str

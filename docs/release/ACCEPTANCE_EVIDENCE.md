@@ -126,6 +126,20 @@ authorization.
 | Security review | Two medium findings fixed; follow-up review found no vulnerabilities |
 | Locked suite | Passed locally: unit, frontend, 17 PostgreSQL integration, Ruff, strict mypy, Bandit and `pip-audit` |
 
+### Post-M2 M3 bounded A2A evidence
+
+| Check | Result |
+|---|---|
+| Card publication | Passed: immutable version/scope/hash card remains draft until deterministic evaluation |
+| Evaluation | Passed: active definition, simulation/read-only mode and exact target auth bindings are required |
+| Delegation | Passed: exact capability/target, bounded expiry and idempotency persist a deterministic synthetic result |
+| Drift invalidation | Passed: target authentication rotation and definition changes invalidate delegation without execution |
+| Suspension | Passed: approver suspension disables direct and delegated execution immediately |
+| Durable suspension | Passed: operator rebuild cannot reactivate a suspended agent by name; integration test receives 403 |
+| Security review | One medium suspension bypass fixed; follow-up review found no remaining vulnerabilities |
+| Tenant isolation | Passed: another tenant cannot list or use the card or recover a delegation result |
+| Locked suite | Passed locally: 54 Python tests (18 PostgreSQL tests), 2 Node tests, Ruff, strict mypy, Bandit and `pip-audit` |
+
 ## Rollback and post-release fields (future)
 
 Record migration compatibility, rollback-safe/forward-only decision, prior version,

@@ -108,7 +108,11 @@ class DashboardService:
             raise DashboardPolicyError(
                 f"binding field {panel.source_field!r} is absent from the capability schema"
             )
-        if capability.resolved_target_id is None:
+        if (
+            capability.resolved_target_id is None
+            or capability.resolved_target_auth_revision is None
+            or capability.resolved_target_auth_revision <= 0
+        ):
             raise DashboardPolicyError(
                 "capability target selector does not resolve to one current execution target"
             )
@@ -148,6 +152,7 @@ class DashboardService:
                 source_field=panel.source_field,
                 target_selector=capability.target_selector_metadata,
                 target_id=capability.resolved_target_id,
+                target_auth_revision=capability.resolved_target_auth_revision,
             ),
             options=DashboardPanelOptions(visualization=visualization),
         )

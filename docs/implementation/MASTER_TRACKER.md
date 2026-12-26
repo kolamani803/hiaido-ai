@@ -21,7 +21,7 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | GRAPH-03 | Operational memory and permission-aware retrieval | 3 | memory tests | Intelligence | Planned |
 | AGENT-01 | Agent factory from capability manifests | M1/4 | current-manifest/stale-binding tests | Agent | Implemented M1 |
 | AGENT-02 | Governed read-only agent identity and capability allowlist | M1 | write/approval/simulation tests | Agent | Implemented M1 |
-| AGENT-03 | A2A cards, delegation, evaluation, suspension | 4 | A2A acceptance | Agent | Planned |
+| AGENT-03 | A2A cards, delegation, evaluation, suspension | 4 | deterministic same-tenant A2A acceptance | Agent | Implemented post-M1 |
 | ORCH-01 | Structured plans, scoped tool routing, evidence aggregation | M1/4 | investigation test | Orchestration | Implemented M1 |
 | ORCH-02 | Target disambiguation, selector injection, fan-out limits | 2/7 | routing acceptance and target guard | Orchestration | Partial: routing and discovery limit |
 | DASH-01 | Declarative schema and approved component registry | M1/5 | no-JS + schema-binding tests | Dashboard | Implemented M1 |

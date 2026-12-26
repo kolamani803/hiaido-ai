@@ -63,6 +63,7 @@ class DashboardDataBinding(StrictModel):
     source_field: str
     target_selector: JsonObject
     target_id: UUID | None = None
+    target_auth_revision: int | None = None
 
 
 class DashboardPanel(StrictModel):
@@ -85,6 +86,7 @@ class DashboardDefinition(StrictModel):
 class DashboardCapabilityRecord(CapabilityRecord):
     connector_simulation: bool
     resolved_target_id: UUID | None = None
+    resolved_target_auth_revision: int | None = None
 
 
 class DashboardRecord(StrictModel):

@@ -74,3 +74,12 @@ membership in agents and dashboards, approval revision binding, discovery fan-ou
 guards, and idempotent preview seeding. Unit, frontend, PostgreSQL integration,
 type, lint and security checks pass locally. Live connector transport and
 provider-specific credential resolution remain out of scope.
+
+## 2026-12-26 — M3 bounded A2A implemented
+
+Added same-tenant, simulation-only agent cards, deterministic pre-publication
+evaluation, idempotent delegated reads, target authentication and definition drift
+checks, approver suspension, and forced-RLS records for all A2A state. PostgreSQL
+tests prove exact target/capability binding, cross-tenant concealment, auth drift
+invalidation and immediate suspension. External A2A transport and live remote
+agents remain explicitly out of scope.

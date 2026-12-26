@@ -118,6 +118,7 @@ def _capability(
         reviewed_by="test" if approved else None,
         connector_simulation=True,
         resolved_target_id=uuid4(),
+        resolved_target_auth_revision=1,
     )
 
 
