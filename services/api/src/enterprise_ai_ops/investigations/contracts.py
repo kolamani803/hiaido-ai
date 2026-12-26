@@ -38,6 +38,7 @@ class EvidenceStatus(StrEnum):
 
 class InvestigationCreate(StrictModel):
     connector_id: UUID
+    target_id: UUID | None = None
     resource_id: UUID | None = None
     query: Annotated[str, Field(min_length=1, max_length=500)] | None = None
 

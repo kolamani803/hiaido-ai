@@ -10,6 +10,8 @@ Render-ready public preview, not a production release.
 - Current M1: two isolated tenants, connector discovery, graph, governed
   read-only agent, generated dashboard, investigation, and simulated approved
   remediation.
+- Current M2: multi-target onboarding, exact target disambiguation, per-target
+  authentication revisions, discovery fan-out limits, and fail-closed approvals.
 - Live connectors and real credentials remain blocked.
 - Public preview uses a dedicated synthetic tenant and short-lived demo identities.
 

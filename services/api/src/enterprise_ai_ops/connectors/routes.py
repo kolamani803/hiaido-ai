@@ -22,6 +22,7 @@ from enterprise_ai_ops.connectors.contracts import (
     DiscoveryRunRecord,
     ExecutionTargetRecord,
     ReviewRequest,
+    TargetOnboardingRequest,
 )
 from enterprise_ai_ops.connectors.repository import PostgresConnectorRepository
 from enterprise_ai_ops.connectors.service import (
@@ -162,6 +163,49 @@ async def list_targets(
         return await service.targets(connector_id)
     except ConnectorNotFoundError as exc:
         raise ResourceNotFoundError() from exc
+
+
+@router.post(
+    "/connectors/{connector_id}/targets/{target_id}/onboarding",
+    response_model=ExecutionTargetRecord,
+)
+async def onboard_target(
+    request: Request,
+    connector_id: UUID,
+    target_id: UUID,
+    value: TargetOnboardingRequest,
+    identity: Annotated[RequestIdentity, Depends(get_request_identity)],
+    service: Annotated[ConnectorService, Depends(get_connector_service)],
+) -> ExecutionTargetRecord:
+    _require_role(identity, Role.APPROVER)
+    try:
+        target = await service.onboard_target(
+            connector_id,
+            target_id,
+            value,
+            f"{identity.principal.issuer}:{identity.principal.subject}",
+        )
+    except ConnectorNotFoundError as exc:
+        raise ResourceNotFoundError() from exc
+    except ConnectorConflictError as exc:
+        raise InvalidRequestError(str(exc)) from exc
+    await _audit(
+        request,
+        identity,
+        action="target.onboard",
+        resource_type="execution_target",
+        resource_id=str(target_id),
+        outcome="succeeded",
+        metadata={
+            "connector_id": str(connector_id),
+            "approved": value.approved,
+            "onboarding_status": target.onboarding_status.value,
+            "auth_revision": target.auth_revision,
+            "reason": value.reason,
+        },
+    )
+    await _commit(request)
+    return target
 
 
 @router.get("/capabilities", response_model=list[CapabilityRecord])

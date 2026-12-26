@@ -95,6 +95,7 @@ class WorkflowService:
             "agent_definition_id": str(investigation.agent_definition_id),
             "connector_id": str(context["connector_id"]),
             "target_id": str(context["target_id"]),
+            "target_auth_revision": int(str(context["target_auth_revision"])),
             "resource_id": str(context["graph_resource_id"]),
             "operation": scenario.action_operation,
             "parameters": scenario.action_parameters,
@@ -118,6 +119,7 @@ class WorkflowService:
             connector_id=connector.id,
             target_id=UUID(str(context["target_id"])),
             target_key=str(context["target_key"]),
+            target_auth_revision=int(str(context["target_auth_revision"])),
             environment=connector.environment,
             operation=scenario.action_operation,
             parameters=scenario.action_parameters,
@@ -136,6 +138,7 @@ class WorkflowService:
             connector_id=connector.id,
             target_id=binding.target_id,
             target_key=binding.target_key,
+            target_auth_revision=binding.target_auth_revision,
             resource_id=UUID(str(context["graph_resource_id"])),
             capability_id=UUID(str(context["capability_id"])),
             requester_issuer=requester_issuer,
@@ -338,6 +341,18 @@ class WorkflowService:
                 status=WorkflowStatus.FAILED,
                 failure={"reason": "connector_target_environment_changed", "live_call": False},
             )
+        if context.get("target_onboarding_status") != "ready":
+            return await self._repository.update_workflow_status(
+                workflow.id,
+                status=WorkflowStatus.FAILED,
+                failure={"reason": "connector_target_not_ready", "live_call": False},
+            )
+        if int(str(context["target_auth_revision"])) != approval.approval.target_auth_revision:
+            return await self._repository.update_workflow_status(
+                workflow.id,
+                status=WorkflowStatus.FAILED,
+                failure={"reason": "connector_target_authentication_changed", "live_call": False},
+            )
         await self._repository.update_workflow_status(
             workflow.id,
             status=WorkflowStatus.EXECUTING,
@@ -437,6 +452,11 @@ class WorkflowService:
             raise WorkflowPolicyError("connector context changed")
         if UUID(str(context["graph_resource_id"])) != investigation.resource_id:
             raise WorkflowPolicyError("resource context changed")
+        if (
+            context.get("target_onboarding_status") != "ready"
+            or int(str(context.get("target_auth_revision", 0))) <= 0
+        ):
+            raise WorkflowPolicyError("the selected target is not onboarded and authenticated")
         selector = context.get("capability_target_selector_metadata")
         if not isinstance(selector, dict):
             raise WorkflowPolicyError("target selector metadata is invalid")
@@ -465,6 +485,7 @@ class WorkflowService:
             connector_id=proposal.connector_id,
             target_id=proposal.target_id,
             target_key=proposal.target_key,
+            target_auth_revision=proposal.target_auth_revision,
             environment=proposal.environment,
             operation=proposal.operation,
             parameters=proposal.parameters,

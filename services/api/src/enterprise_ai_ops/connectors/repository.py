@@ -16,6 +16,7 @@ from enterprise_ai_ops.connectors.contracts import (
     ExecutionTargetRecord,
     JsonObject,
     NormalizedCapability,
+    TargetOnboardingRequest,
     VerificationStatus,
 )
 
@@ -65,6 +66,22 @@ class ConnectorRepository(Protocol):
     async def fail_discovery(self, run_id: UUID, error: str) -> DiscoveryRunRecord: ...
 
     async def list_targets(self, connector_id: UUID) -> list[ExecutionTargetRecord]: ...
+
+    async def get_target(
+        self,
+        connector_id: UUID,
+        target_id: UUID,
+        *,
+        lock: bool = False,
+    ) -> ExecutionTargetRecord | None: ...
+
+    async def onboard_target(
+        self,
+        connector_id: UUID,
+        target_id: UUID,
+        request: TargetOnboardingRequest,
+        reviewed_by: str,
+    ) -> ExecutionTargetRecord | None: ...
 
     async def list_capabilities(self, connector_id: UUID | None) -> list[CapabilityRecord]: ...
 
@@ -380,6 +397,74 @@ class PostgresConnectorRepository:
             {"tenant_id": self._tenant_id, "connector_id": connector_id},
         )
         return [ExecutionTargetRecord.model_validate(dict(row)) for row in result.mappings()]
+
+    async def get_target(
+        self,
+        connector_id: UUID,
+        target_id: UUID,
+        *,
+        lock: bool = False,
+    ) -> ExecutionTargetRecord | None:
+        query = (
+            """
+            SELECT * FROM execution_target
+            WHERE tenant_id = :tenant_id
+              AND connector_id = :connector_id
+              AND id = :target_id
+            FOR UPDATE
+            """
+            if lock
+            else """
+            SELECT * FROM execution_target
+            WHERE tenant_id = :tenant_id
+              AND connector_id = :connector_id
+              AND id = :target_id
+            """
+        )
+        result = await self._session.execute(
+            text(query),
+            {
+                "tenant_id": self._tenant_id,
+                "connector_id": connector_id,
+                "target_id": target_id,
+            },
+        )
+        row = result.mappings().one_or_none()
+        return ExecutionTargetRecord.model_validate(dict(row)) if row is not None else None
+
+    async def onboard_target(
+        self,
+        connector_id: UUID,
+        target_id: UUID,
+        request: TargetOnboardingRequest,
+        reviewed_by: str,
+    ) -> ExecutionTargetRecord | None:
+        result = await self._session.execute(
+            text(
+                """
+                UPDATE execution_target
+                SET onboarding_status = :status,
+                    credential_ref = :credential_ref,
+                    auth_revision = auth_revision + 1,
+                    onboarded_at = CURRENT_TIMESTAMP,
+                    onboarded_by = :reviewed_by
+                WHERE tenant_id = :tenant_id
+                  AND connector_id = :connector_id
+                  AND id = :target_id
+                RETURNING *
+                """
+            ),
+            {
+                "tenant_id": self._tenant_id,
+                "connector_id": connector_id,
+                "target_id": target_id,
+                "status": "ready" if request.approved else "disabled",
+                "credential_ref": request.credential_ref,
+                "reviewed_by": reviewed_by,
+            },
+        )
+        row = result.mappings().one_or_none()
+        return ExecutionTargetRecord.model_validate(dict(row)) if row is not None else None
 
     async def list_capabilities(self, connector_id: UUID | None) -> list[CapabilityRecord]:
         result = await self._session.execute(

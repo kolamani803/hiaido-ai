@@ -23,6 +23,7 @@ from enterprise_ai_ops.connectors.contracts import (
     ConnectorTransport,
     Operation,
     ReviewRequest,
+    TargetOnboardingRequest,
 )
 from enterprise_ai_ops.connectors.repository import PostgresConnectorRepository
 from enterprise_ai_ops.connectors.service import ConnectorService
@@ -115,6 +116,18 @@ class M1PostgresTests(unittest.IsolatedAsyncioTestCase):
                 )
                 self.connector_ids.append(connector.id)
                 await service.discover(connector.id)
+                for target in await service.targets(connector.id):
+                    await service.onboard_target(
+                        connector.id,
+                        target.id,
+                        TargetOnboardingRequest(
+                            approved=True,
+                            credential_ref=(
+                                f"secret-manager://simulation/integration/{target.target_key}"
+                            ),
+                        ),
+                        "integration:approver",
+                    )
         return connector.id
 
     async def test_graph_traversal_collision_provenance_and_tenant_isolation(self) -> None:
@@ -352,6 +365,24 @@ class M1PostgresTests(unittest.IsolatedAsyncioTestCase):
                     headers=headers,
                 )
                 self.assertEqual(discovered.status_code, 201, discovered.text)
+                targets = (
+                    await client.get(
+                        f"/api/v1/connectors/{connector_id}/targets",
+                        headers=headers,
+                    )
+                ).json()
+                for target in targets:
+                    onboarded = await client.post(
+                        (f"/api/v1/connectors/{connector_id}/targets/{target['id']}/onboarding"),
+                        headers=headers,
+                        json={
+                            "approved": True,
+                            "credential_ref": (
+                                f"secret-manager://simulation/routes/{target['target_key']}"
+                            ),
+                        },
+                    )
+                    self.assertEqual(onboarded.status_code, 200, onboarded.text)
                 capabilities_response = await client.get(
                     f"/api/v1/capabilities?connector_id={connector_id}",
                     headers=headers,

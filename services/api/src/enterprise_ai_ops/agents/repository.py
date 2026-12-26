@@ -49,7 +49,8 @@ class PostgresAgentRepository:
                 SELECT
                     capability.*,
                     manifest.version AS manifest_version,
-                    connector.simulation AS connector_simulation
+                    connector.simulation AS connector_simulation,
+                    target.id AS resolved_target_id
                 FROM capability
                 JOIN connector
                   ON connector.id = capability.connector_id
@@ -57,6 +58,12 @@ class PostgresAgentRepository:
                 JOIN capability_manifest AS manifest
                   ON manifest.id = capability.manifest_id
                  AND manifest.tenant_id = capability.tenant_id
+                LEFT JOIN execution_target AS target
+                  ON target.tenant_id = capability.tenant_id
+                 AND target.connector_id = capability.connector_id
+                 AND target.target_key = capability.target_selector_metadata ->> 'target_key'
+                 AND target.onboarding_status = 'ready'
+                 AND target.auth_revision > 0
                 WHERE capability.tenant_id = :tenant_id
                   AND (
                     CAST(:capability_ids AS uuid[]) IS NULL

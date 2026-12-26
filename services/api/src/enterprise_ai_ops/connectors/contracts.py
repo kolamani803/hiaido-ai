@@ -47,6 +47,12 @@ class VerificationStatus(StrEnum):
     REJECTED = "rejected"
 
 
+class TargetOnboardingStatus(StrEnum):
+    DISCOVERED = "discovered"
+    READY = "ready"
+    DISABLED = "disabled"
+
+
 class ConnectorCreate(StrictModel):
     name: Annotated[str, Field(min_length=1, max_length=200)]
     environment: Annotated[str, Field(min_length=1, max_length=100)]
@@ -141,6 +147,11 @@ class ExecutionTargetRecord(StrictModel):
     display_name: str
     selector_metadata: JsonObject
     metadata: JsonObject
+    onboarding_status: TargetOnboardingStatus
+    auth_revision: int
+    credential_ref: str | None = Field(default=None, exclude=True)
+    onboarded_at: datetime | None
+    onboarded_by: str | None
     discovered_at: datetime
 
 
@@ -204,3 +215,25 @@ class ReviewRequest(StrictModel):
         Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[a-z][a-z0-9_.-]*$")] | None
     ) = None
     reason: Annotated[str, Field(max_length=1000)] | None = None
+
+
+class TargetOnboardingRequest(StrictModel):
+    approved: bool
+    credential_ref: (
+        Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=500,
+                pattern=r"^(vault|kms|secret-manager)://[A-Za-z0-9._:/=@+-]+$",
+            ),
+        ]
+        | None
+    ) = None
+    reason: Annotated[str, Field(max_length=1000)] | None = None
+
+    @model_validator(mode="after")
+    def require_reference_when_approved(self) -> "TargetOnboardingRequest":
+        if self.approved and self.credential_ref is None:
+            raise ValueError("approved targets require a credential reference")
+        return self

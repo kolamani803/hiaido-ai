@@ -14,7 +14,7 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | INT-02 | Streamable HTTP and isolated STDIO worker | 2 | protocol tests | Integration | Planned |
 | INT-03 | Discovery of tools, resources, prompts, targets | M1/2 | synthetic and randomized discovery tests | Integration | Implemented M1 in-process |
 | INT-04 | Classification, risk, manifest versioning, drift | M1/2 | drift/version database tests | Capability | Implemented M1 |
-| INT-05 | Multi-target discovery and selector mapping | 2 | multi-target tests | Integration | Planned |
+| INT-05 | Multi-target discovery and selector mapping | 2 | onboarding, ambiguity and auth-revision tests | Integration | Implemented post-M1 |
 | INT-06 | Unknown MCP support without vendor-specific code | M1/2 | randomized source-name unit/integration tests | QA | Implemented in-process |
 | GRAPH-01 | Tenant/connector/target-qualified resource identity | M1/3 | collision + signed-RLS PostgreSQL tests | Intelligence | Implemented M1 |
 | GRAPH-02 | Relationships with provenance, confidence, evidence | M1/3 | traversal + evidence uniqueness tests | Intelligence | Implemented M1 |
@@ -23,7 +23,7 @@ requires passing automated acceptance evidence. Section 27 remains frozen until 
 | AGENT-02 | Governed read-only agent identity and capability allowlist | M1 | write/approval/simulation tests | Agent | Implemented M1 |
 | AGENT-03 | A2A cards, delegation, evaluation, suspension | 4 | A2A acceptance | Agent | Planned |
 | ORCH-01 | Structured plans, scoped tool routing, evidence aggregation | M1/4 | investigation test | Orchestration | Implemented M1 |
-| ORCH-02 | Target disambiguation, selector injection, fan-out limits | 2/7 | routing acceptance | Orchestration | Planned |
+| ORCH-02 | Target disambiguation, selector injection, fan-out limits | 2/7 | routing acceptance and target guard | Orchestration | Partial: routing and discovery limit |
 | DASH-01 | Declarative schema and approved component registry | M1/5 | no-JS + schema-binding tests | Dashboard | Implemented M1 |
 | DASH-02 | Generate a useful dashboard from manifest/data | M1/5 | target-resolved generated schema tests | Dashboard | Implemented M1 |
 | OPS-01 | Observe-investigate-plan-simulate-approve-execute-verify | M1/6 | end-to-end PostgreSQL and browser evidence | Workflow | Implemented M1 |

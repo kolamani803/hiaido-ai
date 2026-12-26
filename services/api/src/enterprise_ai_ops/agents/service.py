@@ -49,15 +49,16 @@ class AgentService:
                 )
             eligible = self._validate_eligible(capabilities)
         else:
-            eligible = [
+            candidates = [
                 capability
                 for capability in capabilities
                 if capability.operation is Operation.READ
                 and capability.enabled
                 and capability.verification_status is VerificationStatus.APPROVED
             ]
-            if not eligible:
+            if not candidates:
                 raise AgentPolicyError("no approved, enabled read capabilities are available")
+            eligible = self._validate_eligible(candidates)
         grouped: dict[str, list[AgentCapability]] = defaultdict(list)
         for capability in eligible:
             grouped[capability.domain].append(
@@ -71,6 +72,7 @@ class AgentService:
                     operation=capability.operation,
                     output_schema=capability.output_schema,
                     target_selector=capability.target_selector_metadata,
+                    target_id=capability.resolved_target_id,
                 )
             )
         for values in grouped.values():
@@ -94,6 +96,13 @@ class AgentService:
                 domains=sorted(grouped),
                 connector_ids=connector_ids,
                 target_keys=target_keys,
+                target_ids=sorted(
+                    {
+                        capability.resolved_target_id
+                        for capability in ordered
+                        if capability.resolved_target_id is not None
+                    }
+                ),
                 simulation=all(capability.connector_simulation for capability in ordered),
             ),
             created_by=created_by,
@@ -129,6 +138,10 @@ class AgentService:
                 raise AgentPolicyError("agent capabilities must be enabled")
             if capability.verification_status is not VerificationStatus.APPROVED:
                 raise AgentPolicyError("agent capabilities must be approved")
+            if capability.resolved_target_id is None:
+                raise AgentPolicyError(
+                    "agent capabilities must resolve to one onboarded execution target"
+                )
         return capabilities
 
     async def list(self) -> list[AgentRecord]:
@@ -149,6 +162,13 @@ class AgentService:
         capability_ids = agent.definition.capability_ids
         if request.capability_id is not None and request.capability_id not in capability_ids:
             raise AgentPolicyError("capability is not allowed by this agent")
+        if (
+            request.target_id is not None
+            and request.target_id not in agent.definition.scope.target_ids
+        ):
+            raise AgentPolicyError("target is not allowed by this agent")
+        if request.target_id is None and len(agent.definition.scope.target_ids) > 1:
+            raise AgentPolicyError("an exact target_id is required for this agent")
         current = await self._repository.list_current_capabilities(capability_ids)
         eligible = self._validate_eligible(current)
         if {capability.id for capability in eligible} != set(capability_ids):
@@ -172,6 +192,7 @@ class AgentService:
                 operation=capability.operation,
                 output_schema=capability.output_schema,
                 target_selector=capability.target_selector_metadata,
+                target_id=capability.resolved_target_id,
             )
             if actual_binding.binding_key() != expected.binding_key():
                 raise AgentPolicyError("agent capability binding is stale")
@@ -182,7 +203,8 @@ class AgentService:
                     eligible,
                     key=lambda value: (value.domain, value.semantic_class, str(value.id)),
                 )
-                if request.capability_id is None or value.id == request.capability_id
+                if (request.capability_id is None or value.id == request.capability_id)
+                and (request.target_id is None or value.resolved_target_id == request.target_id)
             ),
             None,
         )

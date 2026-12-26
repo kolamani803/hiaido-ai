@@ -43,6 +43,11 @@ from enterprise_ai_ops.graph.contracts import (  # noqa: E402
     RelationStatus,
     ResourceClass,
 )
+from enterprise_ai_ops.investigations.contracts import InvestigationCreate  # noqa: E402
+from enterprise_ai_ops.investigations.service import (  # noqa: E402
+    InvestigationPolicyError,
+    InvestigationService,
+)
 
 TENANT_ID = UUID("00000000-0000-4000-8000-00000000000a")
 NOW = datetime.now(UTC)
@@ -112,6 +117,7 @@ def _capability(
         reviewed_at=NOW if approved else None,
         reviewed_by="test" if approved else None,
         connector_simulation=True,
+        resolved_target_id=uuid4(),
     )
 
 
@@ -225,6 +231,55 @@ class GraphContractTests(unittest.IsolatedAsyncioTestCase):
                 confidence=1,
             )
 
+    def test_investigation_rejects_ambiguous_cross_target_resources(self) -> None:
+        first_target = uuid4()
+        second_target = uuid4()
+        resources = [
+            type(
+                "Resource",
+                (),
+                {
+                    "id": uuid4(),
+                    "target_id": first_target,
+                    "resource_key": "service:commerce",
+                    "display_name": "Commerce",
+                    "resource_class": ResourceClass.BUSINESS_SERVICE,
+                },
+            )(),
+            type(
+                "Resource",
+                (),
+                {
+                    "id": uuid4(),
+                    "target_id": second_target,
+                    "resource_key": "service:commerce",
+                    "display_name": "Commerce",
+                    "resource_class": ResourceClass.BUSINESS_SERVICE,
+                },
+            )(),
+        ]
+
+        with self.assertRaisesRegex(
+            InvestigationPolicyError,
+            "multiple eligible targets",
+        ):
+            InvestigationService._select_resource(
+                InvestigationCreate(
+                    connector_id=uuid4(),
+                    query="commerce",
+                ),
+                resources,
+            )
+        selected = InvestigationService._select_resource(
+            InvestigationCreate(
+                connector_id=uuid4(),
+                target_id=second_target,
+                query="commerce",
+            ),
+            resources,
+        )
+        self.assertEqual(selected.target_id, second_target)
+
 
 class AgentFactoryTests(unittest.IsolatedAsyncioTestCase):
     async def test_groups_only_approved_enabled_reads_by_domain(self) -> None:
@@ -280,6 +335,19 @@ class AgentFactoryTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(AgentPolicyError):
             await service.build(
                 AgentBuildRequest(name="cross-tenant", capability_ids=[cross_tenant_id]),
+                "issuer:operator",
+                tenant_id=str(TENANT_ID),
+            )
+
+    async def test_automatic_build_rejects_unresolved_target_binding(self) -> None:
+        capability = _capability().model_copy(update={"resolved_target_id": None})
+
+        with self.assertRaisesRegex(AgentPolicyError, "one onboarded execution target"):
+            await AgentService(
+                AgentRepository([capability]),
+                SyntheticReadCapabilityExecutor(),
+            ).build(
+                AgentBuildRequest(name="automatic"),
                 "issuer:operator",
                 tenant_id=str(TENANT_ID),
             )

@@ -35,6 +35,7 @@ class AgentScope(StrictModel):
     domains: list[str]
     connector_ids: list[UUID]
     target_keys: list[str]
+    target_ids: list[UUID] = Field(default_factory=list)
     simulation: bool
 
 
@@ -48,6 +49,7 @@ class AgentCapability(StrictModel):
     operation: Operation
     output_schema: JsonObject | None
     target_selector: JsonObject
+    target_id: UUID | None = None
 
     def binding_key(self) -> tuple[object, ...]:
         return (
@@ -60,11 +62,13 @@ class AgentCapability(StrictModel):
             self.operation,
             self.output_schema,
             self.target_selector,
+            self.target_id,
         )
 
 
 class AgentCapabilityRecord(CapabilityRecord):
     connector_simulation: bool
+    resolved_target_id: UUID | None = None
 
 
 class AgentDefinition(StrictModel):
@@ -94,6 +98,7 @@ class AgentRecord(StrictModel):
 
 class AgentExecuteRequest(StrictModel):
     capability_id: UUID | None = None
+    target_id: UUID | None = None
     input: JsonObject = Field(default_factory=dict)
 
 

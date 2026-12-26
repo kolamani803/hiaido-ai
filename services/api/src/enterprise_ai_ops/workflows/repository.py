@@ -154,6 +154,8 @@ class PostgresWorkflowRepository:
                     connector.updated_at,
                     target.id AS target_id,
                     target.target_key,
+                    target.onboarding_status AS target_onboarding_status,
+                    target.auth_revision AS target_auth_revision,
                     target.selector_metadata AS target_selector_metadata,
                     capability.target_selector_metadata AS capability_target_selector_metadata,
                     capability.id AS capability_id,
@@ -192,6 +194,8 @@ class PostgresWorkflowRepository:
                     WHERE latest.tenant_id = connector.tenant_id
                       AND latest.connector_id = connector.id
                   )
+                  AND target.onboarding_status = 'ready'
+                  AND target.auth_revision > 0
                 LIMIT 1
                 """
             ),
@@ -262,14 +266,16 @@ class PostgresWorkflowRepository:
                 INSERT INTO remediation_proposal (
                     id, tenant_id, investigation_id, agent_id, agent_definition_id,
                     connector_id, target_id, resource_id, capability_id,
-                    target_key, requester_issuer, requester_subject, operation, parameters,
+                    target_key, target_auth_revision, requester_issuer, requester_subject,
+                    operation, parameters,
                     expected, preconditions, postconditions, risk, simulation,
                     environment, policy_version, proposal_hash, status
                 )
                 VALUES (
                     :id, :tenant_id, :investigation_id, :agent_id, :agent_definition_id,
                     :connector_id, :target_id, :resource_id, :capability_id,
-                    :target_key, :requester_issuer, :requester_subject, :operation,
+                    :target_key, :target_auth_revision, :requester_issuer, :requester_subject,
+                    :operation,
                     CAST(:parameters AS jsonb), CAST(:expected AS jsonb),
                     CAST(:preconditions AS jsonb), CAST(:postconditions AS jsonb),
                     :risk, :simulation, :environment, :policy_version,
@@ -569,6 +575,8 @@ class PostgresWorkflowRepository:
                 """
                 SELECT
                     connector.*, target.target_key,
+                    target.onboarding_status AS target_onboarding_status,
+                    target.auth_revision AS target_auth_revision,
                     proposal.operation AS approved_operation,
                     proposal.parameters AS approved_parameters
                 FROM remediation_proposal AS proposal

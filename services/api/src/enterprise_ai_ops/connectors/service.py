@@ -14,6 +14,7 @@ from enterprise_ai_ops.connectors.contracts import (
     ExecutionTargetRecord,
     Operation,
     ReviewRequest,
+    TargetOnboardingRequest,
     VerificationStatus,
 )
 from enterprise_ai_ops.connectors.discovery import (
@@ -59,6 +60,11 @@ class ConnectorService:
         run = await self._repository.start_discovery(connector_id)
         try:
             discovered = await adapter.discover(connector)
+            target_keys = [target.key for target in discovered.targets]
+            if len(target_keys) > 100:
+                raise ValueError("discovery exceeds the 100-target fan-out limit")
+            if len(target_keys) != len(set(target_keys)):
+                raise ValueError("discovery returned duplicate target keys")
             capabilities = normalize_discovery(discovered)
             fingerprint = canonical_fingerprint(discovered)
             source_document = canonical_discovery(discovered)
@@ -106,6 +112,37 @@ class ConnectorService:
 
     async def list_connectors(self) -> list[ConnectorRecord]:
         return await self._repository.list_connectors()
+
+    async def onboard_target(
+        self,
+        connector_id: UUID,
+        target_id: UUID,
+        request: TargetOnboardingRequest,
+        reviewed_by: str,
+    ) -> ExecutionTargetRecord:
+        connector = await self._repository.get_connector(connector_id)
+        if connector is None:
+            raise ConnectorNotFoundError("connector was not found")
+        target = await self._repository.get_target(connector_id, target_id, lock=True)
+        if target is None:
+            raise ConnectorNotFoundError("target was not found")
+        if (
+            connector.simulation
+            and request.credential_ref is not None
+            and not (request.credential_ref.startswith("secret-manager://simulation/"))
+        ):
+            raise ConnectorConflictError(
+                "simulation targets require a secret-manager://simulation/ credential reference"
+            )
+        onboarded = await self._repository.onboard_target(
+            connector_id,
+            target_id,
+            request,
+            reviewed_by,
+        )
+        if onboarded is None:
+            raise ConnectorNotFoundError("target was not found")
+        return onboarded
 
     async def capabilities(self, connector_id: UUID | None) -> list[CapabilityRecord]:
         return await self._repository.list_capabilities(connector_id)

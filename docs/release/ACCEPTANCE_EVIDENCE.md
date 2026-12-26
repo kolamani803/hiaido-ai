@@ -111,6 +111,21 @@ authorization.
 | Public UI | Passed: same-origin credential load, simulation controls and health readiness |
 | Security review | Passed: independent review found no high-confidence blockers for synthetic preview |
 
+### Post-M1 M2 multi-target evidence
+
+| Check | Result |
+|---|---|
+| Multi-target onboarding | Passed: all five synthetic targets persist independent ready/disabled state and monotonic auth revision |
+| Credential protection | Passed: credential references remain internal and are excluded from target responses |
+| Disambiguation | Passed: ambiguous query candidates require exact target ID; tenant-owned resource membership is validated |
+| Governed binding | Passed: agents and dashboards require current ready targets with matching target ID |
+| Approval invalidation | Passed: rotating target auth after proposal issuance fails closed before a simulated effect |
+| Browser journey | Passed: ready target selected; exact `target_auth_revision` approved and independently verified; [screenshot](screenshots/m2-target-auth-verified.png) |
+| Discovery limits | Passed: duplicate target keys and discovery above 100 targets are rejected |
+| Fresh container smoke | Passed: zero-state PostgreSQL migration, runtime bootstrap, idempotent synthetic seed, readiness, demo session and M2 UI |
+| Security review | Two medium findings fixed; follow-up review found no vulnerabilities |
+| Locked suite | Passed locally: unit, frontend, 17 PostgreSQL integration, Ruff, strict mypy, Bandit and `pip-audit` |
+
 ## Rollback and post-release fields (future)
 
 Record migration compatibility, rollback-safe/forward-only decision, prior version,

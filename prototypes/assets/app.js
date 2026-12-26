@@ -144,12 +144,57 @@
 
   var investigationForm = document.querySelector("[data-m1-investigate-form]");
   if (investigationForm) {
+    var connectorField = document.querySelector("[data-m1-connector]");
+    var targetField = document.querySelector("[data-m1-target]");
+    var connectorTargets = {};
+    connectorField.addEventListener("change", function () {
+      targetField.replaceChildren(new Option("Select an execution target", ""));
+      var targets = connectorTargets[connectorField.value] || [];
+      targets.forEach(function (target) {
+        targetField.append(new Option(
+          target.display_name + " · " + target.target_key + " · auth " + target.auth_revision,
+          target.id
+        ));
+      });
+      targetField.disabled = targets.length === 0;
+    });
+
     document.querySelector("[data-m1-load-requester]").addEventListener("click", async function () {
       var status = document.querySelector("[data-m1-session-status]");
       try {
         var session = await loadDemoSession("[data-m1-token]");
+        var connectors = await api(
+          "/api/v1/connectors",
+          {headers: apiHeaders(
+            document.querySelector("[data-m1-token]").value,
+            session.tenant_id
+          )}
+        );
+        connectorTargets = {};
+        connectorField.replaceChildren(new Option("Select a connector", ""));
+        for (var connectorIndex = 0; connectorIndex < connectors.length; connectorIndex += 1) {
+          var connector = connectors[connectorIndex];
+          var targets = await api(
+            "/api/v1/connectors/" + connector.id + "/targets",
+            {headers: apiHeaders(
+              document.querySelector("[data-m1-token]").value,
+              session.tenant_id
+            )}
+          );
+          var readyTargets = targets.filter(function (target) {
+            return target.onboarding_status === "ready" && target.auth_revision > 0;
+          });
+          if (readyTargets.length) {
+            connectorTargets[connector.id] = readyTargets;
+            connectorField.append(new Option(connector.name + " · " + connector.environment, connector.id));
+          }
+        }
+        connectorField.disabled = Object.keys(connectorTargets).length === 0;
+        targetField.replaceChildren(new Option("Select connector first", ""));
+        targetField.disabled = true;
         status.textContent = "Demo requester loaded for " +
-          Math.floor(session.expires_in_seconds / 60) + " minutes.";
+          Math.floor(session.expires_in_seconds / 60) +
+          " minutes; select connector and target.";
       } catch (error) {
         status.textContent = error.message;
         toast(error.message);
@@ -160,19 +205,26 @@
       var token = document.querySelector("[data-m1-token]").value;
       var tenant = document.querySelector("[data-m1-tenant]").value;
       var query = document.querySelector("[data-m1-query]").value;
+      var connectorId = connectorField.value;
+      var targetId = targetField.value;
       var status = document.querySelector("[data-m1-session-status]");
       var output = document.querySelector("[data-m1-investigation-output]");
+      if (!connectorId || !targetId) {
+        status.textContent = "Select an exact connector and execution target before investigation.";
+        return;
+      }
       status.textContent = "Resolving seeded connector and governed agent…";
       output.hidden = true;
       try {
         var headers = apiHeaders(token, tenant);
-        var connectors = await api("/api/v1/connectors", {headers: headers});
-        if (!connectors.length) throw new Error("No simulation connector is seeded.");
-        var connector = connectors[0];
         var investigation = await api("/api/v1/investigations", {
           method: "POST",
           headers: headers,
-          body: JSON.stringify({connector_id: connector.id, query: query})
+          body: JSON.stringify({
+            connector_id: connectorId,
+            target_id: targetId,
+            query: query
+          })
         });
         var proposal = await api("/api/v1/actions", {
           method: "POST",
@@ -191,6 +243,7 @@
           findings: investigation.findings,
           approval_id: proposal.approval.id,
           target_key: proposal.approval.approval.target_key,
+          target_auth_revision: proposal.approval.approval.target_auth_revision,
           operation: proposal.approval.approval.operation,
           expires_at: proposal.approval.expires_at
         }, null, 2);

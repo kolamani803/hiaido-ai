@@ -65,3 +65,12 @@ Product owner @kolamani803 approved the conditional Product/Gate 1 scope. This
 authorization permits continuation of the reversible, simulation-only M1 work.
 Named Architecture and Security approvals remain required and are not implied by
 this product decision.
+
+## 2026-12-26 — M2 multi-target routing implemented
+
+Added persisted per-target onboarding and authentication revisions, safe synthetic
+credential references, exact investigation target selection, governed target
+membership in agents and dashboards, approval revision binding, discovery fan-out
+guards, and idempotent preview seeding. Unit, frontend, PostgreSQL integration,
+type, lint and security checks pass locally. Live connector transport and
+provider-specific credential resolution remain out of scope.

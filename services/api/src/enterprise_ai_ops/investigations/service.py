@@ -60,7 +60,7 @@ class InvestigationService:
         except LookupError as exc:
             raise InvestigationPolicyError(str(exc)) from exc
         agents = await self._agents.list()
-        agent = self._select_agent(agents, request.connector_id)
+        agent = self._select_agent(agents, request.connector_id, resource.target_id)
         capabilities = sorted(
             agent.definition.capabilities_by_domain.values(),
             key=lambda items: str(items[0].id) if items else "",
@@ -122,6 +122,7 @@ class InvestigationService:
                     agent.id,
                     AgentExecuteRequest(
                         capability_id=capability.id,
+                        target_id=resource.target_id,
                         input={"resource_key": resource.resource_key},
                     ),
                     tenant_id=tenant_id,
@@ -301,17 +302,24 @@ class InvestigationService:
         selected = [
             resource
             for resource in resources
-            if (request.resource_id is not None and resource.id == request.resource_id)
-            or (
-                request.query is not None
-                and (
-                    str(request.query).lower() in resource.resource_key.lower()
-                    or str(request.query).lower() in resource.display_name.lower()
+            if (request.target_id is None or resource.target_id == request.target_id)
+            and (
+                (request.resource_id is not None and resource.id == request.resource_id)
+                or (
+                    request.query is not None
+                    and (
+                        str(request.query).lower() in resource.resource_key.lower()
+                        or str(request.query).lower() in resource.display_name.lower()
+                    )
                 )
             )
         ]
         if not selected and request.query is not None:
-            selected = list(resources)
+            selected = [
+                resource
+                for resource in resources
+                if request.target_id is None or resource.target_id == request.target_id
+            ]
         if len(selected) == 0:
             raise InvestigationNotFoundError("investigation resource was not found")
         if request.resource_id is None:
@@ -322,12 +330,19 @@ class InvestigationService:
                     str(resource.id),
                 )
             )
+            best_class = selected[0].resource_class
+            best = [resource for resource in selected if resource.resource_class == best_class]
+            if request.target_id is None and len({resource.target_id for resource in best}) > 1:
+                raise InvestigationPolicyError(
+                    "multiple eligible targets require an explicit target_id"
+                )
         return selected[0]
 
     @staticmethod
     def _select_agent(
         agents: Sequence[AgentRecord],
         connector_id: UUID,
+        target_id: UUID,
     ) -> AgentRecord:
         eligible = [
             agent
@@ -336,6 +351,7 @@ class InvestigationService:
             and agent.definition.read_only
             and agent.definition.scope.simulation
             and connector_id in agent.definition.scope.connector_ids
+            and target_id in agent.definition.scope.target_ids
         ]
         if not eligible:
             raise InvestigationPolicyError("no active governed simulation agent is available")

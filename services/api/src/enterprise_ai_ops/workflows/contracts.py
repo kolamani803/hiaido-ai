@@ -44,6 +44,7 @@ class ApprovalBinding(StrictModel):
     connector_id: UUID
     target_id: UUID
     target_key: str
+    target_auth_revision: int = 0
     environment: str
     operation: str
     parameters: JsonObject
@@ -75,6 +76,7 @@ class RemediationProposalRecord(StrictModel):
     connector_id: UUID
     target_id: UUID
     target_key: str
+    target_auth_revision: int = 0
     resource_id: UUID
     capability_id: UUID
     requester_issuer: str

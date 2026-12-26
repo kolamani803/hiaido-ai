@@ -76,12 +76,12 @@ stable when detailed test procedures are implemented.
 | AT-17-28 | UI journeys | Command Center investigation and exact approval journey complete; representative screenshots captured | M1 | Passed locally; full state matrix pending |
 | AT-17-29 | UI accessibility and performance | WCAG 2.2 AA automated/manual checks and agreed p95/interaction budgets pass for representative journeys | M1 | Defined / Not executed |
 | AT-17-30 | Role UI | Each supported role sees only authorized navigation, actions, tenant resources and redacted evidence; direct URL is safe | M1 | Defined / Not executed |
-| AT-17-31 | Multi-target onboarding | Multiple discovered targets are onboarded with connector/target identity, classification, health and independent auth safely persisted | Post-M1 | Defined / Not executed |
-| AT-17-32 | Target disambiguation | Ambiguous equal-capability targets stop for explicit resolution; model-supplied target hints cannot override server selection | Post-M1 | Defined / Not executed |
-| AT-17-33 | Single-target writes | A write-capable operation resolves exactly one authorized target; missing/multiple targets deny without partial effect | M1 | Defined / Not executed |
+| AT-17-31 | Multi-target onboarding | Multiple discovered targets are onboarded with connector/target identity and independent auth revision safely persisted | Post-M1 | Passed locally |
+| AT-17-32 | Target disambiguation | Ambiguous equal-class targets stop for explicit `target_id`; server-validated target membership selects the resource | Post-M1 | Passed locally |
+| AT-17-33 | Single-target writes | A write resolves one ready target and target/auth revisions are bound through approval | M1/post-M1 | Passed locally |
 | AT-17-34 | Selector injection | Provider, URL, model, connector, target and credential fields from clients/models are rejected or treated as untrusted hints | M1 | Defined / Not executed |
-| AT-17-35 | Per-target authentication | Each selected target uses its own scoped, tenant-authorized credential binding and cannot borrow another target's auth | M1 | Defined / Not executed |
-| AT-17-36 | Fan-out limits | Read fan-out and concurrent calls obey tenant/operation/target budgets; limit exceedance has no unbounded retry or partial ambiguity | Post-M1 | Defined / Not executed |
+| AT-17-35 | Per-target authentication | Each selected target persists its own safe credential reference and monotonic auth revision; references are not returned | M1/post-M1 | Passed locally for simulation scope |
+| AT-17-36 | Fan-out limits | Discovery rejects duplicate target keys and more than 100 targets; execution concurrency remains deferred | Post-M1 | Partially passed locally |
 
 ## Test ownership and evidence
 

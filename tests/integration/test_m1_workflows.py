@@ -110,6 +110,29 @@ class M1WorkflowPostgresTests(unittest.IsolatedAsyncioTestCase):
             headers=operator,
         )
         self.assertEqual(discovered.status_code, 201, discovered.text)
+        targets_response = await client.get(
+            f"/api/v1/connectors/{connector_id}/targets",
+            headers=operator,
+        )
+        self.assertEqual(targets_response.status_code, 200, targets_response.text)
+        targets = targets_response.json()
+        self.assertEqual(len(targets), 5)
+        for target in targets:
+            onboarded = await client.post(
+                (f"/api/v1/connectors/{connector_id}/targets/{target['id']}/onboarding"),
+                headers=approver,
+                json={
+                    "approved": True,
+                    "credential_ref": (
+                        f"secret-manager://simulation/{connector_id}/{target['target_key']}"
+                    ),
+                    "reason": "integration test synthetic target",
+                },
+            )
+            self.assertEqual(onboarded.status_code, 200, onboarded.text)
+            self.assertEqual(onboarded.json()["onboarding_status"], "ready")
+            self.assertEqual(onboarded.json()["auth_revision"], 1)
+        primary_target = next(item for item in targets if item["target_key"] == "target-primary")
         capabilities = (
             await client.get(
                 f"/api/v1/capabilities?connector_id={connector_id}",
@@ -155,6 +178,7 @@ class M1WorkflowPostgresTests(unittest.IsolatedAsyncioTestCase):
             headers=operator,
             json={
                 "connector_id": str(connector_id),
+                "target_id": primary_target["id"],
                 "query": "commerce service high cpu",
             },
         )
@@ -251,6 +275,7 @@ class M1WorkflowPostgresTests(unittest.IsolatedAsyncioTestCase):
                     executed["state_history"],
                     ["proposed", "approval_waiting", "approved", "executing", "verified"],
                 )
+                self.assertGreater(len(executed["verification"]["checked_postconditions"]), 0)
                 self.assertEqual(
                     executed["before_metrics"]["cpu_utilization_percent"],
                     96.0,
@@ -386,6 +411,48 @@ class M1WorkflowPostgresTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(decision.json()["approval"]["status"], "expired")
                 self.assertEqual(decision.json()["workflow_run"]["status"], "cancelled")
                 self.assertIsNone(decision.json()["workflow_run"]["before_metrics"])
+
+    async def test_target_auth_revision_change_invalidates_pending_approval(self) -> None:
+        app = create_app(self.settings)
+        async with app.router.lifespan_context(app):
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                operator, approver, connector_id, investigation = await self._journey_prefix(client)
+                proposal = await client.post(
+                    "/api/v1/actions",
+                    headers=operator,
+                    json={"investigation_id": investigation["id"]},
+                )
+                self.assertEqual(proposal.status_code, 201, proposal.text)
+                bundle = proposal.json()
+                approval = bundle["approval"]
+                target_id = approval["approval"]["target_id"]
+                changed = await client.post(
+                    f"/api/v1/connectors/{connector_id}/targets/{target_id}/onboarding",
+                    headers=approver,
+                    json={
+                        "approved": True,
+                        "credential_ref": "secret-manager://simulation/rotated-target-auth",
+                    },
+                )
+                self.assertEqual(changed.status_code, 200, changed.text)
+                self.assertEqual(changed.json()["auth_revision"], 2)
+
+                decision = await client.post(
+                    f"/api/v1/approvals/{approval['id']}/decision",
+                    headers=approver,
+                    json={
+                        "approved": True,
+                        "approval_hash": approval["approval_hash"],
+                        "approval": approval["approval"],
+                    },
+                )
+                self.assertEqual(decision.status_code, 200, decision.text)
+                self.assertEqual(decision.json()["workflow_run"]["status"], "failed")
+                self.assertEqual(
+                    decision.json()["workflow_run"]["failure"]["reason"],
+                    "connector_target_authentication_changed",
+                )
 
     async def test_durable_approval_and_workflow_survive_api_restart(self) -> None:
         approval_id: UUID

@@ -63,6 +63,8 @@ class PostgresDashboardRepository:
                   ON target.tenant_id = capability.tenant_id
                  AND target.connector_id = capability.connector_id
                  AND target.target_key = capability.target_selector_metadata ->> 'target_key'
+                 AND target.onboarding_status = 'ready'
+                 AND target.auth_revision > 0
                 WHERE capability.tenant_id = :tenant_id
                   AND capability.id = ANY(CAST(:capability_ids AS uuid[]))
                   AND manifest.version = (

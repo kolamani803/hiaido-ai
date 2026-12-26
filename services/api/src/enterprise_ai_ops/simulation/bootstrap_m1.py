@@ -2,7 +2,7 @@ import asyncio
 import json
 import os
 import time
-from uuid import NAMESPACE_URL, uuid4, uuid5
+from uuid import NAMESPACE_URL, uuid5
 
 import jwt
 from enterprise_ai_ops_security.tenant_context import TenantContextProof
@@ -22,6 +22,8 @@ from enterprise_ai_ops.connectors.contracts import (
     ConnectorTransport,
     Operation,
     ReviewRequest,
+    TargetOnboardingRequest,
+    TargetOnboardingStatus,
 )
 from enterprise_ai_ops.connectors.repository import PostgresConnectorRepository
 from enterprise_ai_ops.connectors.service import ConnectorService
@@ -62,16 +64,44 @@ async def _bootstrap() -> dict[str, str]:
                     )
                 }
                 connectors = ConnectorService(connector_repository, adapters)
-                connector = await connectors.create(
-                    ConnectorCreate(
-                        name=f"m1-command-center-{uuid4()}",
-                        environment="demo-environment",
-                        simulation=True,
-                        transport=ConnectorTransport.IN_PROCESS,
-                        adapter_key="synthetic",
-                    )
+                connector = next(
+                    (
+                        existing
+                        for existing in await connectors.list_connectors()
+                        if existing.name == "m1-command-center-preview"
+                    ),
+                    None,
                 )
+                if connector is None:
+                    connector = await connectors.create(
+                        ConnectorCreate(
+                            name="m1-command-center-preview",
+                            environment="demo-environment",
+                            simulation=True,
+                            transport=ConnectorTransport.IN_PROCESS,
+                            adapter_key="synthetic",
+                        )
+                    )
                 await connectors.discover(connector.id)
+                targets = await connectors.targets(connector.id)
+                for target in targets:
+                    credential_ref = (
+                        f"secret-manager://simulation/{connector.id}/{target.target_key}"
+                    )
+                    if (
+                        target.onboarding_status is not TargetOnboardingStatus.READY
+                        or target.credential_ref != credential_ref
+                    ):
+                        await connectors.onboard_target(
+                            connector.id,
+                            target.id,
+                            TargetOnboardingRequest(
+                                approved=True,
+                                credential_ref=credential_ref,
+                                reason="M1 deterministic synthetic target",
+                            ),
+                            "demo:seed",
+                        )
                 reads = [
                     capability
                     for capability in await connectors.capabilities(connector.id)
@@ -93,7 +123,7 @@ async def _bootstrap() -> dict[str, str]:
                     SyntheticReadCapabilityExecutor(),
                 ).build(
                     AgentBuildRequest(
-                        name=f"m1-read-agent-{uuid4()}",
+                        name="m1-read-agent-preview",
                         capability_ids=[capability.id for capability in reads],
                     ),
                     "demo:seed",
@@ -103,7 +133,7 @@ async def _bootstrap() -> dict[str, str]:
                     PostgresDashboardRepository(session, str(DEMO_TENANT))
                 ).generate(
                     DashboardGenerateRequest(
-                        name=f"m1-operations-{uuid4()}",
+                        name="m1-operations-preview",
                         capability_ids=[capability.id for capability in reads],
                     ),
                     tenant_id=str(DEMO_TENANT),
