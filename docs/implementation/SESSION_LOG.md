@@ -51,6 +51,14 @@ screenshots. Formal Gate 1 remains open; source hashes, named architecture/secur
 approval, full accessibility/state coverage, rollback rehearsal, and immutable
 release artifacts are still required.
 
+## 2026-12-26 — Render public preview candidate
+
+Implemented `preview` mode, public short-lived demo requester/approver identities,
+Render Blueprint, container entrypoint with migration/bootstrap/seed, and
+same-origin UI credential loading. The Docker image and a full container smoke
+against PostgreSQL passed. Independent security review reported no high-confidence
+findings. Public Render provisioning is pending account-owner authorization.
+
 ## 2026-12-26 — Product Gate 1 sign-off recorded
 
 Product owner @kolamani803 approved the conditional Product/Gate 1 scope. This

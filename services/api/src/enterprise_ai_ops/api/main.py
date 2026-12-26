@@ -1,12 +1,14 @@
 import logging
+import time
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
+import jwt
 from enterprise_ai_ops_security.identity import RequestIdentity, Role
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -64,6 +66,18 @@ class MeResponse(BaseModel):
 
 class StatusResponse(BaseModel):
     status: str
+
+
+class DemoSessionResponse(BaseModel):
+    tenant_id: str
+    requester_token: str
+    approver_token: str
+    expires_in_seconds: int
+    simulation_only: bool
+
+
+DEMO_TENANT_ID = "c68f110a-94da-5bef-a0a4-93640e1820ff"
+DEMO_TOKEN_TTL_SECONDS = 1800
 
 
 def _correlation_id(request: Request) -> str:
@@ -192,6 +206,36 @@ def create_app(
     @app.get("/health/live", response_model=StatusResponse)
     async def live() -> StatusResponse:
         return StatusResponse(status="ok")
+
+    @app.get("/api/v1/demo/session", response_model=DemoSessionResponse)
+    async def demo_session() -> DemoSessionResponse:
+        if configured.environment is not Environment.PREVIEW:
+            raise HTTPException(status_code=404)
+        secret = configured.jwt_secret_key
+        if secret is None:
+            raise ServiceUnavailableError("Preview authentication is unavailable.")
+        now = int(time.time())
+
+        def token(subject: str) -> str:
+            return jwt.encode(
+                {
+                    "iss": configured.jwt_local_issuer,
+                    "sub": subject,
+                    "aud": configured.jwt_local_audience,
+                    "iat": now,
+                    "exp": now + DEMO_TOKEN_TTL_SECONDS,
+                },
+                secret.get_secret_value(),
+                algorithm="HS256",
+            )
+
+        return DemoSessionResponse(
+            tenant_id=DEMO_TENANT_ID,
+            requester_token=token("demo-operator"),
+            approver_token=token("demo-approver"),
+            expires_in_seconds=DEMO_TOKEN_TTL_SECONDS,
+            simulation_only=True,
+        )
 
     @app.get("/health/ready", response_model=StatusResponse)
     async def ready() -> StatusResponse:

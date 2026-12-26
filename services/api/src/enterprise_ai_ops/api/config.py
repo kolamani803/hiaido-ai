@@ -7,6 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Environment(StrEnum):
     DEVELOPMENT = "development"
+    PREVIEW = "preview"
     TEST = "test"
     PRODUCTION = "production"
 

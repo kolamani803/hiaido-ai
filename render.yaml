@@ -1,0 +1,32 @@
+databases:
+  - name: enterprise-ai-os-preview-db
+    plan: free
+    databaseName: enterprise_ai_ops_preview
+    user: enterprise_ai_ops_owner
+
+services:
+  - type: web
+    name: enterprise-ai-os-preview
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
+    envVars:
+      - key: ENVIRONMENT
+        value: preview
+      - key: DATABASE_URL
+        fromDatabase:
+          name: enterprise-ai-os-preview-db
+          property: connectionString
+      - key: APP_DATABASE_ROLE
+        value: enterprise_ai_ops_app
+      - key: APP_DATABASE_PASSWORD
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_LOCAL_ISSUER
+        value: enterprise-ai-ops-preview
+      - key: JWT_LOCAL_AUDIENCE
+        value: enterprise-ai-ops-preview-api
+      - key: TENANT_CONTEXT_KEY
+        generateValue: true

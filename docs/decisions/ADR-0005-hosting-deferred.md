@@ -1,6 +1,6 @@
 # ADR-0005: Hosting decision deferred
 
-- Status: Proposed
+- Status: Accepted for public simulation preview only
 - Date: 2026-12-25
 - Supersedes: None
 
@@ -10,6 +10,10 @@ Phase 0 does not select a cloud, managed platform, region, topology, infrastruct
 language, or disaster-recovery tier. Implementation must remain deployable through
 container/managed PostgreSQL conventions while hosting-specific security, cost,
 compliance, and residency requirements are gathered.
+
+The conditional M1 public demonstration uses Render as a reversible preview host.
+This accepts no production hosting decision: the preview is simulation-only,
+ephemeral, region-limited, and must not receive customer data or live credentials.
 
 ## Rationale
 
@@ -25,3 +29,5 @@ coupling.
 - Architecture sign-off must include hosting decision prerequisites, not an
   assumed vendor.
 - A separate ADR is required before any environment beyond development is created.
+- Render Blueprint `render.yaml` defines the public demonstration environment and
+  does not authorize a production deployment.

@@ -233,6 +233,43 @@ class AuthenticationRouteTests(unittest.TestCase):
         self.assertEqual(client.get("/health/live").json(), {"status": "ok"})
         self.assertEqual(client.get("/health/ready").json(), {"status": "ready"})
 
+    def test_public_demo_session_is_available_only_in_preview(self) -> None:
+        preview_settings = _settings().model_copy(update={"environment": Environment.PREVIEW})
+        preview = TestClient(
+            create_app(
+                preview_settings,
+                unit_membership_repository=InMemoryMembershipRepository({}),
+                ready_check=self._ready,
+            )
+        )
+
+        response = preview.get("/api/v1/demo/session")
+
+        self.assertEqual(response.status_code, 200)
+        session = response.json()
+        self.assertTrue(session["simulation_only"])
+        self.assertEqual(session["tenant_id"], "c68f110a-94da-5bef-a0a4-93640e1820ff")
+        requester = jwt.decode(
+            session["requester_token"],
+            SIGNING_KEY,
+            algorithms=["HS256"],
+            audience=AUDIENCE,
+            issuer=ISSUER,
+        )
+        approver = jwt.decode(
+            session["approver_token"],
+            SIGNING_KEY,
+            algorithms=["HS256"],
+            audience=AUDIENCE,
+            issuer=ISSUER,
+        )
+        self.assertEqual(requester["sub"], "demo-operator")
+        self.assertEqual(approver["sub"], "demo-approver")
+        self.assertNotEqual(session["requester_token"], session["approver_token"])
+
+        non_preview = self.client_for((TenantMembership(TENANT_A, frozenset({Role.VIEWER})),))
+        self.assertEqual(non_preview.get("/api/v1/demo/session").status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

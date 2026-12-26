@@ -12,6 +12,14 @@ Architecture and Security approvals and source-artifact hashes.
 | G3 Build readiness | Toolchain, environments, implementation standards | Engineering | Implemented locally; CI evidence pending | Build/run/test reproducibility |
 | G4 M1 acceptance | All applicable AT-* and release evidence | Product + Security + QA | Conditional engineering evidence | Signed release evidence, named approvals, source hashes |
 
+## Post-M1 public preview
+
+The product owner selected a Render-managed PostgreSQL public simulation preview.
+The Docker image, Render Blueprint, short-lived demo identity endpoint, and
+same-origin UI are implemented and locally smoke-tested. Actual public provisioning
+requires the Render account owner to authorize the Blueprint. This is a reversible
+simulation preview and does not constitute production deployment approval.
+
 ## Phase 0 deliverables
 
 Target architecture, ERD, API contracts, version baseline, threat model,

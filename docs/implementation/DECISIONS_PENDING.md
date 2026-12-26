@@ -8,7 +8,7 @@
 | DP-004 | Provide model-provider key and terms when live evaluation is approved; deterministic fake provider is the default | Live evaluation | Product/Security | Non-blocking CI | Deferred |
 | DP-005 | Provide reference MCP and customer lab access | Real integration | Customer/Platform | Non-blocking simulation | Deferred |
 | DP-006 | Confirm legal/licensing and provider terms | Commercial release | Legal | Blocking launch | Open |
-| DP-007 | Authorize production/public deployment and provide cloud account/domain | Production gate | Product/Security | Blocking deployment | Open |
+| DP-007 | Authorize production/public deployment and provide cloud account/domain | Production gate | Product/Security | Public preview selected as Render; production remains blocked | Partially resolved: preview only |
 | DP-008 | Appoint product owner, architect, security approver, and QA owner | G1 | Leadership | Blocking sign-off | Open |
 
 An unanswered question cannot be inferred from a conventional choice. Once resolved,

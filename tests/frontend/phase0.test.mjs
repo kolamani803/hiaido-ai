@@ -24,4 +24,7 @@ test("M1 UI contract keeps tokens masked and exact approval simulation-only", as
   assert.match(script, /live_call: false/);
   assert.match(script, /simulated: true/);
   assert.doesNotMatch(script, /sessionStorage\.setItem\("m1-token"/);
+  assert.match(script, /\/api\/v1\/demo\/session/);
+  assert.match(commandCenter, /data-m1-load-requester/);
+  assert.match(approval, /data-m1-load-approver/);
 });

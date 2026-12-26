@@ -101,6 +101,16 @@ authorization.
   and mutable branch links are not durable evidence.
 - “Phase 0” generates no release artifact and does not authorize deployment.
 
+### Post-M1 Render preview evidence
+
+| Check | Result |
+|---|---|
+| Container build | Passed locally with locked production dependencies |
+| Render bootstrap | Passed locally: managed-style `DATABASE_URL`, migrations, runtime role, seed and API start |
+| Public identity boundary | Passed: demo identities are enabled only in `preview`; production remains OIDC-only |
+| Public UI | Passed: same-origin credential load, simulation controls and health readiness |
+| Security review | Passed: independent review found no high-confidence blockers for synthetic preview |
+
 ## Rollback and post-release fields (future)
 
 Record migration compatibility, rollback-safe/forward-only decision, prior version,

@@ -131,8 +131,30 @@
     return body;
   }
 
+  async function loadDemoSession(tokenSelector) {
+    var session = await api("/api/v1/demo/session");
+    var tokenField = document.querySelector(tokenSelector);
+    var tenantField = document.querySelector("[data-m1-tenant], [data-m1-approver-tenant]");
+    tokenField.value = tokenSelector === "[data-m1-token]"
+      ? session.requester_token
+      : session.approver_token;
+    tenantField.value = session.tenant_id;
+    return session;
+  }
+
   var investigationForm = document.querySelector("[data-m1-investigate-form]");
   if (investigationForm) {
+    document.querySelector("[data-m1-load-requester]").addEventListener("click", async function () {
+      var status = document.querySelector("[data-m1-session-status]");
+      try {
+        var session = await loadDemoSession("[data-m1-token]");
+        status.textContent = "Demo requester loaded for " +
+          Math.floor(session.expires_in_seconds / 60) + " minutes.";
+      } catch (error) {
+        status.textContent = error.message;
+        toast(error.message);
+      }
+    });
     investigationForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       var token = document.querySelector("[data-m1-token]").value;
@@ -198,6 +220,15 @@
     tenantField.value = sessionStorage.getItem("m1-tenant") || tenantField.value;
     idField.value = new URLSearchParams(window.location.search).get("approval") || "";
     var loadedApproval = null;
+
+    document.querySelector("[data-m1-load-approver]").addEventListener("click", async function () {
+      try {
+        var session = await loadDemoSession("[data-m1-approver-token]");
+        toast("Demo approver loaded for " + Math.floor(session.expires_in_seconds / 60) + " minutes.");
+      } catch (error) {
+        bindingField.textContent = error.message;
+      }
+    });
 
     document.querySelector("[data-m1-load-approval]").addEventListener("click", async function () {
       try {
